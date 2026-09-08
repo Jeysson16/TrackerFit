@@ -210,8 +210,8 @@ return $default(_that.id,_that.name,_that.isRestDay,_that.trainingTypeIds,_that.
 }
 
 /// @nodoc
-@JsonSerializable()
 
+@JsonSerializable(explicitToJson: true)
 class _WorkoutDayModel implements WorkoutDayModel {
   const _WorkoutDayModel({required this.id, required this.name, this.isRestDay = false, @JsonKey(name: 'training_type_ids') final  List<String> trainingTypeIds = const [], @JsonKey(name: 'exercise_configs') final  List<ExerciseConfigModel> exercises = const []}): _trainingTypeIds = trainingTypeIds,_exercises = exercises;
   factory _WorkoutDayModel.fromJson(Map<String, dynamic> json) => _$WorkoutDayModelFromJson(json);
@@ -495,8 +495,8 @@ return $default(_that.exerciseId,_that.orderIndex,_that.sets);case _:
 }
 
 /// @nodoc
-@JsonSerializable()
 
+@JsonSerializable(explicitToJson: true)
 class _ExerciseConfigModel implements ExerciseConfigModel {
   const _ExerciseConfigModel({@JsonKey(name: 'exercise_id') required this.exerciseId, this.orderIndex = 0, final  List<SetConfigModel> sets = const []}): _sets = sets;
   factory _ExerciseConfigModel.fromJson(Map<String, dynamic> json) => _$ExerciseConfigModelFromJson(json);

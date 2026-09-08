@@ -31,7 +31,7 @@ Map<String, dynamic> _$WorkoutDayModelToJson(_WorkoutDayModel instance) =>
       'name': instance.name,
       'isRestDay': instance.isRestDay,
       'training_type_ids': instance.trainingTypeIds,
-      'exercise_configs': instance.exercises,
+      'exercise_configs': instance.exercises.map((e) => e.toJson()).toList(),
     };
 
 _ExerciseConfigModel _$ExerciseConfigModelFromJson(Map<String, dynamic> json) =>
@@ -50,7 +50,7 @@ Map<String, dynamic> _$ExerciseConfigModelToJson(
 ) => <String, dynamic>{
   'exercise_id': instance.exerciseId,
   'orderIndex': instance.orderIndex,
-  'sets': instance.sets,
+  'sets': instance.sets.map((e) => e.toJson()).toList(),
 };
 
 _SetConfigModel _$SetConfigModelFromJson(Map<String, dynamic> json) =>

@@ -211,8 +211,8 @@ return $default(_that.id,_that.name,_that.sportId,_that.description,_that.isSmar
 }
 
 /// @nodoc
-@JsonSerializable()
 
+@JsonSerializable(explicitToJson: true)
 class _WorkoutTemplateModel implements WorkoutTemplateModel {
   const _WorkoutTemplateModel({required this.id, required this.name, @JsonKey(name: 'sport_id') required this.sportId, this.description, this.isSmartGenerated = false, final  List<WorkoutDayModel> days = const []}): _days = days;
   factory _WorkoutTemplateModel.fromJson(Map<String, dynamic> json) => _$WorkoutTemplateModelFromJson(json);

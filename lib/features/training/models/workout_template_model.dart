@@ -6,6 +6,7 @@ part 'workout_template_model.g.dart';
 
 @freezed
 abstract class WorkoutTemplateModel with _$WorkoutTemplateModel {
+  @JsonSerializable(explicitToJson: true)
   const factory WorkoutTemplateModel({
     required String id,
     required String name,

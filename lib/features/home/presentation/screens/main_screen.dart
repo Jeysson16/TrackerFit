@@ -13,7 +13,9 @@ class MainScreen extends StatefulWidget {
 }
 
 class _MainScreenState extends State<MainScreen> {
-  int _currentIndex = 0;
+  // Abrimos en entrenamiento para que la primera experiencia muestre el plan
+  // que llega con la semilla local, en lugar de un registro nutricional vacío.
+  int _currentIndex = 1;
 
   final List<Widget> _screens = [
     const NutritionDashboard(),
