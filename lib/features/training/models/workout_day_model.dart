@@ -5,6 +5,7 @@ part 'workout_day_model.g.dart';
 
 @freezed
 abstract class WorkoutDayModel with _$WorkoutDayModel {
+  @JsonSerializable(explicitToJson: true)
   const factory WorkoutDayModel({
     required String id,
     required String name,
@@ -26,6 +27,7 @@ abstract class WorkoutDayModel with _$WorkoutDayModel {
 
 @freezed
 abstract class ExerciseConfigModel with _$ExerciseConfigModel {
+  @JsonSerializable(explicitToJson: true)
   const factory ExerciseConfigModel({
     @JsonKey(name: 'exercise_id') required String exerciseId,
     String? prescription,

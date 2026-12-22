@@ -33,5 +33,5 @@ Map<String, dynamic> _$WorkoutTemplateModelToJson(
   'sport_id': instance.sportId,
   'description': instance.description,
   'isSmartGenerated': instance.isSmartGenerated,
-  'days': instance.days,
+  'days': instance.days.map((e) => e.toJson()).toList(),
 };
