@@ -526,10 +526,7 @@ class _TemplateSelectionSheetState extends State<_TemplateSelectionSheet> {
 class _TrainingScreenState extends ConsumerState<TrainingScreen> {
   DateTime _selectedDate = DateTime.now();
   String? _selectedSportFilterId;
-  int _currentRoutinePage = 0;
-  final PageController _routinesPageController = PageController(
-    viewportFraction: 0.93,
-  );
+  final Set<String> _expandedPhaseRoutineIds = {};
   late Future<TrainingCyclePlan?> _plan;
 
   @override
@@ -542,7 +539,6 @@ class _TrainingScreenState extends ConsumerState<TrainingScreen> {
   @override
   void dispose() {
     trainingSyncRevision.removeListener(_refreshView);
-    _routinesPageController.dispose();
     super.dispose();
   }
 
@@ -631,6 +627,7 @@ class _TrainingScreenState extends ConsumerState<TrainingScreen> {
           MaterialPageRoute(
             builder: (_) => WorkoutProgramDetailScreen(
               template: _combineTemplates(plan.templateId, selected),
+              sourceTemplates: selected,
               initialWeekday: _selectedDate.weekday,
               isTodaySelected: DateUtils.isSameDay(
                 _selectedDate,
@@ -1797,11 +1794,6 @@ class _TrainingScreenState extends ConsumerState<TrainingScreen> {
               ? 'Retomar'
               : 'Iniciar')
         : 'Semana';
-    final cycleTitle = activeSports.length > 1
-        ? 'Ciclo · ${activeSports.map((s) => s.name).join(' + ')}'
-        : selectedTemplates.isNotEmpty
-        ? 'Ciclo · ${selectedTemplates.first.name}'
-        : activePlan.planName;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1834,6 +1826,7 @@ class _TrainingScreenState extends ConsumerState<TrainingScreen> {
                       MaterialPageRoute(
                         builder: (_) => WorkoutProgramDetailScreen(
                           template: combinedTemplate,
+                          sourceTemplates: selectedTemplates,
                           initialWeekday: _selectedDate.weekday,
                           isTodaySelected: DateUtils.isSameDay(
                             _selectedDate,
@@ -1850,6 +1843,8 @@ class _TrainingScreenState extends ConsumerState<TrainingScreen> {
         const SizedBox(height: 16),
         _buildMultiSportRoutinesSection(
           activePlan: activePlan,
+          boundedWeek: boundedWeek,
+          combinedTemplate: combinedTemplate,
           allTemplates: templates,
           selectedTemplates: selectedTemplates,
           allDisplayedRoutines: allDisplayedRoutines,
@@ -1859,340 +1854,44 @@ class _TrainingScreenState extends ConsumerState<TrainingScreen> {
           activeSportFilterId: activeSportFilterId,
           baseIds: baseIds,
         ),
-        const SizedBox(height: 12),
-        Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0xFFE5E3F2)),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: Theme(
-            data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-            child: ExpansionTile(
-              tilePadding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
-              childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
-              iconColor: const Color(0xFF5B48B8),
-              collapsedIconColor: const Color(0xFF6B6580),
-              leading: Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF0EEFC),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(
-                  Icons.route_rounded,
-                  color: Color(0xFF5B48B8),
-                  size: 20,
-                ),
-              ),
-              title: Text(
-                cycleTitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 15,
-                  color: Color(0xFF1E1B30),
-                  letterSpacing: -0.3,
-                ),
-              ),
-              subtitle: Padding(
-                padding: const EdgeInsets.only(top: 2),
-                child: Text(
-                  'Semana $boundedWeek/${activePlan.totalWeeks} · ${selectedTemplates.length} ${selectedTemplates.length == 1 ? 'rutina' : 'rutinas'} · ${activePlan.completedSessionCount} sesiones',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.grey.shade600,
-                  ),
-                ),
-              ),
-              children: [
-                const Divider(height: 1, color: Color(0xFFEEEBF7)),
-                const SizedBox(height: 12),
-                if (combinedTemplate != null) ...[
-                  Material(
-                    color: const Color(0xFFF6F4FD),
-                    borderRadius: BorderRadius.circular(14),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(14),
-                      onTap: () async {
-                        await Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => WorkoutProgramDetailScreen(
-                              template: combinedTemplate,
-                              initialWeekday: _selectedDate.weekday,
-                              isTodaySelected: DateUtils.isSameDay(
-                                _selectedDate,
-                                DateTime.now(),
-                              ),
-                            ),
-                          ),
-                        );
-                        _refreshView();
-                      },
-                      child: const Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 10,
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.calendar_month_rounded,
-                              size: 18,
-                              color: Color(0xFF5B48B8),
-                            ),
-                            SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                'Ver semana combinada',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 13,
-                                  color: Color(0xFF282339),
-                                ),
-                              ),
-                            ),
-                            Icon(
-                              Icons.chevron_right_rounded,
-                              size: 20,
-                              color: Color(0xFF5B48B8),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                ],
-                if (activePlan.mesocycles.isNotEmpty) ...[
-                  const SizedBox(height: 6),
-                  const Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      'FASES DEL CICLO',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.8,
-                        color: Color(0xFF76708A),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  for (final phase in activePlan.mesocycles) ...[
-                    Builder(
-                      builder: (_) {
-                        final isCurrent =
-                            boundedWeek >= phase.startWeek &&
-                            boundedWeek <= phase.endWeek;
-                        return Container(
-                          margin: const EdgeInsets.only(bottom: 6),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 9,
-                          ),
-                          decoration: BoxDecoration(
-                            color: isCurrent
-                                ? const Color(0xFFF0EEFC)
-                                : const Color(0xFFFAF9FE),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: isCurrent
-                                  ? const Color(0xFFD2C9FA)
-                                  : const Color(0xFFEEEBF7),
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 8,
-                                height: 8,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: isCurrent
-                                      ? const Color(0xFF5B48B8)
-                                      : const Color(0xFFC8C2DA),
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Text(
-                                  phase.name,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: isCurrent
-                                        ? FontWeight.w700
-                                        : FontWeight.w600,
-                                    color: isCurrent
-                                        ? const Color(0xFF1E1B30)
-                                        : const Color(0xFF5E5970),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                'Sem ${phase.startWeek}–${phase.endWeek}',
-                                style: TextStyle(
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: isCurrent
-                                      ? const Color(0xFF5B48B8)
-                                      : Colors.grey.shade600,
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                    ),
-                  ],
-                ],
-                const SizedBox(height: 12),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFF222038),
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                    onPressed: () => _chooseCurrentTemplate(
-                      templates,
-                      initialSelectedIds: baseIds,
-                    ),
-                    icon: const Icon(Icons.swap_horiz_rounded, size: 19),
-                    label: const Text(
-                      'Cambiar plan actual',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 13.5,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Material(
-                        color: const Color(0xFFF0EEFC),
-                        borderRadius: BorderRadius.circular(14),
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(14),
-                          onTap: () => _addRoutineToPlan(activePlan),
-                          child: const Padding(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 11,
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  Icons.playlist_add_rounded,
-                                  size: 18,
-                                  color: Color(0xFF3F3184),
-                                ),
-                                SizedBox(width: 6),
-                                Flexible(
-                                  child: Text(
-                                    'Agregar rutina',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      color: Color(0xFF3F3184),
-                                      fontSize: 12.5,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Material(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(14),
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(14),
-                          onTap: () async {
-                            await Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const RoutineSelectorScreen(
-                                  manageMode: true,
-                                ),
-                              ),
-                            );
-                            _refreshView();
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 11,
-                            ),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(
-                                color: const Color(0xFFDCD8EC),
-                              ),
-                            ),
-                            child: const Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  Icons.category_outlined,
-                                  size: 17,
-                                  color: Color(0xFF282339),
-                                ),
-                                SizedBox(width: 6),
-                                Flexible(
-                                  child: Text(
-                                    'Por deporte',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      color: Color(0xFF282339),
-                                      fontSize: 12.5,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
       ],
     );
   }
 
+  List<({String name, int startWeek, int endWeek})> _phasesForRoutine(
+    WorkoutTemplateModel tpl,
+    TrainingCyclePlan activePlan,
+  ) {
+    final isPrimary =
+        tpl.id == WorkoutRoutineModel.baseIdFor(activePlan.templateId);
+    if (isPrimary && activePlan.mesocycles.isNotEmpty) {
+      return activePlan.mesocycles
+          .map(
+            (m) => (name: m.name, startWeek: m.startWeek, endWeek: m.endWeek),
+          )
+          .toList();
+    }
+    final desc = (tpl.description ?? '').toLowerCase();
+    if (tpl.id == 'tpl_calisthenics_ppl_sunday' ||
+        desc.contains('13 semanas')) {
+      return const [
+        (name: 'Base técnica y control', startWeek: 1, endWeek: 4),
+        (name: 'Acumulación de volumen', startWeek: 5, endWeek: 8),
+        (name: 'Intensificación y fuerza', startWeek: 9, endWeek: 12),
+        (name: 'Descarga y consolidación', startWeek: 13, endWeek: 13),
+      ];
+    }
+    return const [
+      (name: 'Base técnica y ritmo', startWeek: 1, endWeek: 2),
+      (name: 'Intensidad específica', startWeek: 3, endWeek: 3),
+      (name: 'Descarga y consolidación', startWeek: 4, endWeek: 4),
+    ];
+  }
+
   Widget _buildMultiSportRoutinesSection({
     required TrainingCyclePlan activePlan,
+    required int boundedWeek,
+    required WorkoutTemplateModel? combinedTemplate,
     required List<WorkoutTemplateModel> allTemplates,
     required List<WorkoutTemplateModel> selectedTemplates,
     required List<WorkoutTemplateModel> allDisplayedRoutines,
@@ -2218,20 +1917,53 @@ class _TrainingScreenState extends ConsumerState<TrainingScreen> {
                 ),
               ),
             ),
+            if (combinedTemplate != null)
+              TextButton.icon(
+                style: TextButton.styleFrom(
+                  foregroundColor: const Color(0xFF282339),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 6,
+                  ),
+                  visualDensity: VisualDensity.compact,
+                ),
+                onPressed: () async {
+                  await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => WorkoutProgramDetailScreen(
+                        template: combinedTemplate,
+                        sourceTemplates: selectedTemplates,
+                        initialWeekday: _selectedDate.weekday,
+                        isTodaySelected: DateUtils.isSameDay(
+                          _selectedDate,
+                          DateTime.now(),
+                        ),
+                      ),
+                    ),
+                  );
+                  _refreshView();
+                },
+                icon: const Icon(Icons.calendar_month_rounded, size: 15),
+                label: const Text(
+                  'Semana',
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
+                ),
+              ),
             TextButton.icon(
               style: TextButton.styleFrom(
                 foregroundColor: const Color(0xFF5B48B8),
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                 visualDensity: VisualDensity.compact,
               ),
               onPressed: () => _chooseCurrentTemplate(
                 allTemplates,
                 initialSelectedIds: baseIds,
               ),
-              icon: const Icon(Icons.tune_rounded, size: 16),
+              icon: const Icon(Icons.tune_rounded, size: 15),
               label: const Text(
                 'Combinar',
-                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5),
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
               ),
             ),
           ],
@@ -2255,15 +1987,8 @@ class _TrainingScreenState extends ConsumerState<TrainingScreen> {
                           ? Colors.white
                           : const Color(0xFF282339),
                     ),
-                    onSelected: (_) {
-                      setState(() {
-                        _selectedSportFilterId = null;
-                        _currentRoutinePage = 0;
-                      });
-                      if (_routinesPageController.hasClients) {
-                        _routinesPageController.jumpToPage(0);
-                      }
-                    },
+                    onSelected: (_) =>
+                        setState(() => _selectedSportFilterId = null),
                   ),
                 ),
               for (final sport in activeSports)
@@ -2287,16 +2012,10 @@ class _TrainingScreenState extends ConsumerState<TrainingScreen> {
                           ? Colors.white
                           : const Color(0xFF282339),
                     ),
-                    onSelected: (_) {
-                      setState(() {
-                        _selectedSportFilterId =
-                            activeSportFilterId == sport.id ? null : sport.id;
-                        _currentRoutinePage = 0;
-                      });
-                      if (_routinesPageController.hasClients) {
-                        _routinesPageController.jumpToPage(0);
-                      }
-                    },
+                    onSelected: (_) => setState(
+                      () => _selectedSportFilterId =
+                          activeSportFilterId == sport.id ? null : sport.id,
+                    ),
                   ),
                 ),
               ActionChip(
@@ -2321,94 +2040,42 @@ class _TrainingScreenState extends ConsumerState<TrainingScreen> {
           ),
         ),
         const SizedBox(height: 10),
-        if (visibleTemplates.length <= 1)
-          for (final tpl in visibleTemplates)
-            _buildRoutineSportCard(
-              activePlan: activePlan,
-              tpl: tpl,
-              allSports: allSports,
-              inActivePlan: baseIds.contains(tpl.id),
-              canRemove:
-                  baseIds.contains(tpl.id) && selectedTemplates.length > 1,
-            )
-        else ...[
-          SizedBox(
-            height: 148,
-            child: PageView.builder(
-              controller: _routinesPageController,
-              padEnds: false,
-              itemCount: visibleTemplates.length,
-              onPageChanged: (index) =>
-                  setState(() => _currentRoutinePage = index),
-              itemBuilder: (context, index) {
-                final tpl = visibleTemplates[index];
-                return Padding(
-                  padding: const EdgeInsets.only(right: 10),
-                  child: _buildRoutineSportCard(
-                    activePlan: activePlan,
-                    tpl: tpl,
-                    allSports: allSports,
-                    inActivePlan: baseIds.contains(tpl.id),
-                    canRemove:
-                        baseIds.contains(tpl.id) &&
-                        selectedTemplates.length > 1,
-                    inCarousel: true,
-                  ),
-                );
-              },
-            ),
+        for (final tpl in visibleTemplates)
+          _buildRoutineSportCard(
+            activePlan: activePlan,
+            boundedWeek: boundedWeek,
+            tpl: tpl,
+            allSports: allSports,
+            inActivePlan: baseIds.contains(tpl.id),
+            canRemove: baseIds.contains(tpl.id) && selectedTemplates.length > 1,
           ),
-          const SizedBox(height: 4),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              for (int i = 0; i < visibleTemplates.length; i++)
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  margin: const EdgeInsets.symmetric(horizontal: 3),
-                  height: 6,
-                  width: _currentRoutinePage.clamp(
-                            0,
-                            visibleTemplates.length - 1,
-                          ) ==
-                          i
-                      ? 18
-                      : 6,
-                  decoration: BoxDecoration(
-                    color:
-                        _currentRoutinePage.clamp(
-                              0,
-                              visibleTemplates.length - 1,
-                            ) ==
-                            i
-                        ? const Color(0xFF5B48B8)
-                        : const Color(0xFFD5D0E6),
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                ),
-            ],
-          ),
-        ],
       ],
     );
   }
 
   Widget _buildRoutineSportCard({
     required TrainingCyclePlan activePlan,
+    required int boundedWeek,
     required WorkoutTemplateModel tpl,
     required List<SportModel> allSports,
     required bool inActivePlan,
     required bool canRemove,
-    bool inCarousel = false,
   }) {
     final tplSports = _sportsForTemplate(tpl, allSports);
     final primarySport = tplSports.first;
     final tplDay = _resolveDayForWeekday(tpl, _selectedDate.weekday);
     final isRest = tplDay == null || tplDay.isRestDay;
     final exCount = tplDay?.exercises.length ?? 0;
+    final phases = _phasesForRoutine(tpl, activePlan);
+    final routineTotalWeeks = phases.isEmpty ? 4 : phases.last.endWeek;
+    final routineWeek = boundedWeek.clamp(1, routineTotalWeeks);
+    final currentPhase = phases
+        .where((p) => routineWeek >= p.startWeek && routineWeek <= p.endWeek)
+        .firstOrNull;
+    final phasesExpanded = _expandedPhaseRoutineIds.contains(tpl.id);
 
     return Container(
-      margin: EdgeInsets.only(bottom: inCarousel ? 2 : 10),
+      margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -2670,6 +2337,132 @@ class _TrainingScreenState extends ConsumerState<TrainingScreen> {
               ],
             ),
           ),
+          if (phases.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            InkWell(
+              borderRadius: BorderRadius.circular(10),
+              onTap: () => setState(() {
+                if (phasesExpanded) {
+                  _expandedPhaseRoutineIds.remove(tpl.id);
+                } else {
+                  _expandedPhaseRoutineIds.add(tpl.id);
+                }
+              }),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.route_rounded,
+                      size: 14,
+                      color: Color(0xFF5B48B8),
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        'Sem $routineWeek/$routineTotalWeeks${currentPhase != null ? ' · ${currentPhase.name}' : ''}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF4A4460),
+                        ),
+                      ),
+                    ),
+                    Text(
+                      phasesExpanded ? 'Ocultar' : 'Fases',
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF5B48B8),
+                      ),
+                    ),
+                    Icon(
+                      phasesExpanded
+                          ? Icons.keyboard_arrow_up_rounded
+                          : Icons.keyboard_arrow_down_rounded,
+                      size: 16,
+                      color: const Color(0xFF5B48B8),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            if (phasesExpanded) ...[
+              const SizedBox(height: 6),
+              for (final phase in phases)
+                Builder(
+                  builder: (_) {
+                    final isCurrent =
+                        routineWeek >= phase.startWeek &&
+                        routineWeek <= phase.endWeek;
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: 5),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 7,
+                      ),
+                      decoration: BoxDecoration(
+                        color: isCurrent
+                            ? const Color(0xFFF0EEFC)
+                            : const Color(0xFFFAF9FE),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: isCurrent
+                              ? const Color(0xFFD2C9FA)
+                              : const Color(0xFFEEEBF7),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 7,
+                            height: 7,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: isCurrent
+                                  ? const Color(0xFF5B48B8)
+                                  : const Color(0xFFC8C2DA),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              phase.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: isCurrent
+                                    ? FontWeight.w700
+                                    : FontWeight.w600,
+                                color: isCurrent
+                                    ? const Color(0xFF1E1B30)
+                                    : const Color(0xFF5E5970),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            phase.startWeek == phase.endWeek
+                                ? 'Sem ${phase.startWeek}'
+                                : 'Sem ${phase.startWeek}–${phase.endWeek}',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: isCurrent
+                                  ? const Color(0xFF5B48B8)
+                                  : Colors.grey.shade600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+            ],
+          ],
         ],
       ),
     );
