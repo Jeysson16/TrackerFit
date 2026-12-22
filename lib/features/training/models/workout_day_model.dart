@@ -8,9 +8,16 @@ abstract class WorkoutDayModel with _$WorkoutDayModel {
   const factory WorkoutDayModel({
     required String id,
     required String name,
+
+    /// Lunes = 1, ..., domingo = 7. Los registros antiguos no lo incluyen.
+    @JsonKey(name: 'weekday') int? weekday,
     @Default(false) bool isRestDay,
-    @JsonKey(name: 'training_type_ids') @Default([]) List<String> trainingTypeIds,
-    @JsonKey(name: 'exercise_configs') @Default([]) List<ExerciseConfigModel> exercises,
+    @JsonKey(name: 'training_type_ids')
+    @Default([])
+    List<String> trainingTypeIds,
+    @JsonKey(name: 'exercise_configs')
+    @Default([])
+    List<ExerciseConfigModel> exercises,
   }) = _WorkoutDayModel;
 
   factory WorkoutDayModel.fromJson(Map<String, dynamic> json) =>
@@ -21,6 +28,7 @@ abstract class WorkoutDayModel with _$WorkoutDayModel {
 abstract class ExerciseConfigModel with _$ExerciseConfigModel {
   const factory ExerciseConfigModel({
     @JsonKey(name: 'exercise_id') required String exerciseId,
+    String? prescription,
     @Default(0) int orderIndex,
     @Default([]) List<SetConfigModel> sets,
   }) = _ExerciseConfigModel;

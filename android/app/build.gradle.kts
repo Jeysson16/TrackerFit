@@ -28,7 +28,9 @@ android {
         applicationId = "com.smartfitai.smart_fit_ai"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
+        // Health Connect, la integración vigente para Google Fit, requiere
+        // Android 8.0 (API 26) o posterior.
+        minSdk = 26
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName

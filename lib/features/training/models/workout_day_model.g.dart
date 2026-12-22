@@ -10,6 +10,7 @@ _WorkoutDayModel _$WorkoutDayModelFromJson(Map<String, dynamic> json) =>
     _WorkoutDayModel(
       id: json['id'] as String,
       name: json['name'] as String,
+      weekday: (json['weekday'] as num?)?.toInt(),
       isRestDay: json['isRestDay'] as bool? ?? false,
       trainingTypeIds:
           (json['training_type_ids'] as List<dynamic>?)
@@ -29,6 +30,7 @@ Map<String, dynamic> _$WorkoutDayModelToJson(_WorkoutDayModel instance) =>
     <String, dynamic>{
       'id': instance.id,
       'name': instance.name,
+      'weekday': instance.weekday,
       'isRestDay': instance.isRestDay,
       'training_type_ids': instance.trainingTypeIds,
       'exercise_configs': instance.exercises,
@@ -37,6 +39,7 @@ Map<String, dynamic> _$WorkoutDayModelToJson(_WorkoutDayModel instance) =>
 _ExerciseConfigModel _$ExerciseConfigModelFromJson(Map<String, dynamic> json) =>
     _ExerciseConfigModel(
       exerciseId: json['exercise_id'] as String,
+      prescription: json['prescription'] as String?,
       orderIndex: (json['orderIndex'] as num?)?.toInt() ?? 0,
       sets:
           (json['sets'] as List<dynamic>?)
@@ -49,6 +52,7 @@ Map<String, dynamic> _$ExerciseConfigModelToJson(
   _ExerciseConfigModel instance,
 ) => <String, dynamic>{
   'exercise_id': instance.exerciseId,
+  'prescription': instance.prescription,
   'orderIndex': instance.orderIndex,
   'sets': instance.sets,
 };

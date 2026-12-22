@@ -74,7 +74,6 @@ class _AutoRestTimerState extends State<AutoRestTimer> {
           const SizedBox(width: 8),
           InkWell(
             onTap: () {
-              // Add 30s
               setState(() {
                 _remainingSeconds += 30;
               });
@@ -89,7 +88,6 @@ class _AutoRestTimerState extends State<AutoRestTimer> {
           ),
           InkWell(
             onTap: () {
-              // Skip
               _timer?.cancel();
               widget.onTimerFinished();
             },
@@ -104,7 +102,6 @@ class _AutoRestTimerState extends State<AutoRestTimer> {
   }
 }
 
-// Helper to show the overlay
 void showRestTimer(BuildContext context, int seconds) {
   OverlayEntry? entry;
 

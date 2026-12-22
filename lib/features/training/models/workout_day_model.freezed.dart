@@ -15,7 +15,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$WorkoutDayModel {
 
- String get id; String get name; bool get isRestDay;@JsonKey(name: 'training_type_ids') List<String> get trainingTypeIds;@JsonKey(name: 'exercise_configs') List<ExerciseConfigModel> get exercises;
+ String get id; String get name;/// Lunes = 1, ..., domingo = 7. Los registros antiguos no lo incluyen.
+@JsonKey(name: 'weekday') int? get weekday; bool get isRestDay;@JsonKey(name: 'training_type_ids') List<String> get trainingTypeIds;@JsonKey(name: 'exercise_configs') List<ExerciseConfigModel> get exercises;
 /// Create a copy of WorkoutDayModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +29,16 @@ $WorkoutDayModelCopyWith<WorkoutDayModel> get copyWith => _$WorkoutDayModelCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is WorkoutDayModel&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.isRestDay, isRestDay) || other.isRestDay == isRestDay)&&const DeepCollectionEquality().equals(other.trainingTypeIds, trainingTypeIds)&&const DeepCollectionEquality().equals(other.exercises, exercises));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is WorkoutDayModel&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.weekday, weekday) || other.weekday == weekday)&&(identical(other.isRestDay, isRestDay) || other.isRestDay == isRestDay)&&const DeepCollectionEquality().equals(other.trainingTypeIds, trainingTypeIds)&&const DeepCollectionEquality().equals(other.exercises, exercises));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,isRestDay,const DeepCollectionEquality().hash(trainingTypeIds),const DeepCollectionEquality().hash(exercises));
+int get hashCode => Object.hash(runtimeType,id,name,weekday,isRestDay,const DeepCollectionEquality().hash(trainingTypeIds),const DeepCollectionEquality().hash(exercises));
 
 @override
 String toString() {
-  return 'WorkoutDayModel(id: $id, name: $name, isRestDay: $isRestDay, trainingTypeIds: $trainingTypeIds, exercises: $exercises)';
+  return 'WorkoutDayModel(id: $id, name: $name, weekday: $weekday, isRestDay: $isRestDay, trainingTypeIds: $trainingTypeIds, exercises: $exercises)';
 }
 
 
@@ -48,7 +49,7 @@ abstract mixin class $WorkoutDayModelCopyWith<$Res>  {
   factory $WorkoutDayModelCopyWith(WorkoutDayModel value, $Res Function(WorkoutDayModel) _then) = _$WorkoutDayModelCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, bool isRestDay,@JsonKey(name: 'training_type_ids') List<String> trainingTypeIds,@JsonKey(name: 'exercise_configs') List<ExerciseConfigModel> exercises
+ String id, String name,@JsonKey(name: 'weekday') int? weekday, bool isRestDay,@JsonKey(name: 'training_type_ids') List<String> trainingTypeIds,@JsonKey(name: 'exercise_configs') List<ExerciseConfigModel> exercises
 });
 
 
@@ -65,11 +66,12 @@ class _$WorkoutDayModelCopyWithImpl<$Res>
 
 /// Create a copy of WorkoutDayModel
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? isRestDay = null,Object? trainingTypeIds = null,Object? exercises = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? weekday = freezed,Object? isRestDay = null,Object? trainingTypeIds = null,Object? exercises = null,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String,isRestDay: null == isRestDay ? _self.isRestDay : isRestDay // ignore: cast_nullable_to_non_nullable
+as String,weekday: freezed == weekday ? _self.weekday : weekday // ignore: cast_nullable_to_non_nullable
+as int?,isRestDay: null == isRestDay ? _self.isRestDay : isRestDay // ignore: cast_nullable_to_non_nullable
 as bool,trainingTypeIds: null == trainingTypeIds ? _self.trainingTypeIds : trainingTypeIds // ignore: cast_nullable_to_non_nullable
 as List<String>,exercises: null == exercises ? _self.exercises : exercises // ignore: cast_nullable_to_non_nullable
 as List<ExerciseConfigModel>,
@@ -157,10 +159,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  bool isRestDay, @JsonKey(name: 'training_type_ids')  List<String> trainingTypeIds, @JsonKey(name: 'exercise_configs')  List<ExerciseConfigModel> exercises)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name, @JsonKey(name: 'weekday')  int? weekday,  bool isRestDay, @JsonKey(name: 'training_type_ids')  List<String> trainingTypeIds, @JsonKey(name: 'exercise_configs')  List<ExerciseConfigModel> exercises)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _WorkoutDayModel() when $default != null:
-return $default(_that.id,_that.name,_that.isRestDay,_that.trainingTypeIds,_that.exercises);case _:
+return $default(_that.id,_that.name,_that.weekday,_that.isRestDay,_that.trainingTypeIds,_that.exercises);case _:
   return orElse();
 
 }
@@ -178,10 +180,10 @@ return $default(_that.id,_that.name,_that.isRestDay,_that.trainingTypeIds,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  bool isRestDay, @JsonKey(name: 'training_type_ids')  List<String> trainingTypeIds, @JsonKey(name: 'exercise_configs')  List<ExerciseConfigModel> exercises)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name, @JsonKey(name: 'weekday')  int? weekday,  bool isRestDay, @JsonKey(name: 'training_type_ids')  List<String> trainingTypeIds, @JsonKey(name: 'exercise_configs')  List<ExerciseConfigModel> exercises)  $default,) {final _that = this;
 switch (_that) {
 case _WorkoutDayModel():
-return $default(_that.id,_that.name,_that.isRestDay,_that.trainingTypeIds,_that.exercises);case _:
+return $default(_that.id,_that.name,_that.weekday,_that.isRestDay,_that.trainingTypeIds,_that.exercises);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -198,10 +200,10 @@ return $default(_that.id,_that.name,_that.isRestDay,_that.trainingTypeIds,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  bool isRestDay, @JsonKey(name: 'training_type_ids')  List<String> trainingTypeIds, @JsonKey(name: 'exercise_configs')  List<ExerciseConfigModel> exercises)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name, @JsonKey(name: 'weekday')  int? weekday,  bool isRestDay, @JsonKey(name: 'training_type_ids')  List<String> trainingTypeIds, @JsonKey(name: 'exercise_configs')  List<ExerciseConfigModel> exercises)?  $default,) {final _that = this;
 switch (_that) {
 case _WorkoutDayModel() when $default != null:
-return $default(_that.id,_that.name,_that.isRestDay,_that.trainingTypeIds,_that.exercises);case _:
+return $default(_that.id,_that.name,_that.weekday,_that.isRestDay,_that.trainingTypeIds,_that.exercises);case _:
   return null;
 
 }
@@ -213,11 +215,13 @@ return $default(_that.id,_that.name,_that.isRestDay,_that.trainingTypeIds,_that.
 @JsonSerializable()
 
 class _WorkoutDayModel implements WorkoutDayModel {
-  const _WorkoutDayModel({required this.id, required this.name, this.isRestDay = false, @JsonKey(name: 'training_type_ids') final  List<String> trainingTypeIds = const [], @JsonKey(name: 'exercise_configs') final  List<ExerciseConfigModel> exercises = const []}): _trainingTypeIds = trainingTypeIds,_exercises = exercises;
+  const _WorkoutDayModel({required this.id, required this.name, @JsonKey(name: 'weekday') this.weekday, this.isRestDay = false, @JsonKey(name: 'training_type_ids') final  List<String> trainingTypeIds = const [], @JsonKey(name: 'exercise_configs') final  List<ExerciseConfigModel> exercises = const []}): _trainingTypeIds = trainingTypeIds,_exercises = exercises;
   factory _WorkoutDayModel.fromJson(Map<String, dynamic> json) => _$WorkoutDayModelFromJson(json);
 
 @override final  String id;
 @override final  String name;
+/// Lunes = 1, ..., domingo = 7. Los registros antiguos no lo incluyen.
+@override@JsonKey(name: 'weekday') final  int? weekday;
 @override@JsonKey() final  bool isRestDay;
  final  List<String> _trainingTypeIds;
 @override@JsonKey(name: 'training_type_ids') List<String> get trainingTypeIds {
@@ -247,16 +251,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _WorkoutDayModel&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.isRestDay, isRestDay) || other.isRestDay == isRestDay)&&const DeepCollectionEquality().equals(other._trainingTypeIds, _trainingTypeIds)&&const DeepCollectionEquality().equals(other._exercises, _exercises));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _WorkoutDayModel&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.weekday, weekday) || other.weekday == weekday)&&(identical(other.isRestDay, isRestDay) || other.isRestDay == isRestDay)&&const DeepCollectionEquality().equals(other._trainingTypeIds, _trainingTypeIds)&&const DeepCollectionEquality().equals(other._exercises, _exercises));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,isRestDay,const DeepCollectionEquality().hash(_trainingTypeIds),const DeepCollectionEquality().hash(_exercises));
+int get hashCode => Object.hash(runtimeType,id,name,weekday,isRestDay,const DeepCollectionEquality().hash(_trainingTypeIds),const DeepCollectionEquality().hash(_exercises));
 
 @override
 String toString() {
-  return 'WorkoutDayModel(id: $id, name: $name, isRestDay: $isRestDay, trainingTypeIds: $trainingTypeIds, exercises: $exercises)';
+  return 'WorkoutDayModel(id: $id, name: $name, weekday: $weekday, isRestDay: $isRestDay, trainingTypeIds: $trainingTypeIds, exercises: $exercises)';
 }
 
 
@@ -267,7 +271,7 @@ abstract mixin class _$WorkoutDayModelCopyWith<$Res> implements $WorkoutDayModel
   factory _$WorkoutDayModelCopyWith(_WorkoutDayModel value, $Res Function(_WorkoutDayModel) _then) = __$WorkoutDayModelCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, bool isRestDay,@JsonKey(name: 'training_type_ids') List<String> trainingTypeIds,@JsonKey(name: 'exercise_configs') List<ExerciseConfigModel> exercises
+ String id, String name,@JsonKey(name: 'weekday') int? weekday, bool isRestDay,@JsonKey(name: 'training_type_ids') List<String> trainingTypeIds,@JsonKey(name: 'exercise_configs') List<ExerciseConfigModel> exercises
 });
 
 
@@ -284,11 +288,12 @@ class __$WorkoutDayModelCopyWithImpl<$Res>
 
 /// Create a copy of WorkoutDayModel
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? isRestDay = null,Object? trainingTypeIds = null,Object? exercises = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? weekday = freezed,Object? isRestDay = null,Object? trainingTypeIds = null,Object? exercises = null,}) {
   return _then(_WorkoutDayModel(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String,isRestDay: null == isRestDay ? _self.isRestDay : isRestDay // ignore: cast_nullable_to_non_nullable
+as String,weekday: freezed == weekday ? _self.weekday : weekday // ignore: cast_nullable_to_non_nullable
+as int?,isRestDay: null == isRestDay ? _self.isRestDay : isRestDay // ignore: cast_nullable_to_non_nullable
 as bool,trainingTypeIds: null == trainingTypeIds ? _self._trainingTypeIds : trainingTypeIds // ignore: cast_nullable_to_non_nullable
 as List<String>,exercises: null == exercises ? _self._exercises : exercises // ignore: cast_nullable_to_non_nullable
 as List<ExerciseConfigModel>,
@@ -302,7 +307,7 @@ as List<ExerciseConfigModel>,
 /// @nodoc
 mixin _$ExerciseConfigModel {
 
-@JsonKey(name: 'exercise_id') String get exerciseId; int get orderIndex; List<SetConfigModel> get sets;
+@JsonKey(name: 'exercise_id') String get exerciseId; String? get prescription; int get orderIndex; List<SetConfigModel> get sets;
 /// Create a copy of ExerciseConfigModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -315,16 +320,16 @@ $ExerciseConfigModelCopyWith<ExerciseConfigModel> get copyWith => _$ExerciseConf
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ExerciseConfigModel&&(identical(other.exerciseId, exerciseId) || other.exerciseId == exerciseId)&&(identical(other.orderIndex, orderIndex) || other.orderIndex == orderIndex)&&const DeepCollectionEquality().equals(other.sets, sets));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ExerciseConfigModel&&(identical(other.exerciseId, exerciseId) || other.exerciseId == exerciseId)&&(identical(other.prescription, prescription) || other.prescription == prescription)&&(identical(other.orderIndex, orderIndex) || other.orderIndex == orderIndex)&&const DeepCollectionEquality().equals(other.sets, sets));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,exerciseId,orderIndex,const DeepCollectionEquality().hash(sets));
+int get hashCode => Object.hash(runtimeType,exerciseId,prescription,orderIndex,const DeepCollectionEquality().hash(sets));
 
 @override
 String toString() {
-  return 'ExerciseConfigModel(exerciseId: $exerciseId, orderIndex: $orderIndex, sets: $sets)';
+  return 'ExerciseConfigModel(exerciseId: $exerciseId, prescription: $prescription, orderIndex: $orderIndex, sets: $sets)';
 }
 
 
@@ -335,7 +340,7 @@ abstract mixin class $ExerciseConfigModelCopyWith<$Res>  {
   factory $ExerciseConfigModelCopyWith(ExerciseConfigModel value, $Res Function(ExerciseConfigModel) _then) = _$ExerciseConfigModelCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'exercise_id') String exerciseId, int orderIndex, List<SetConfigModel> sets
+@JsonKey(name: 'exercise_id') String exerciseId, String? prescription, int orderIndex, List<SetConfigModel> sets
 });
 
 
@@ -352,10 +357,11 @@ class _$ExerciseConfigModelCopyWithImpl<$Res>
 
 /// Create a copy of ExerciseConfigModel
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? exerciseId = null,Object? orderIndex = null,Object? sets = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? exerciseId = null,Object? prescription = freezed,Object? orderIndex = null,Object? sets = null,}) {
   return _then(_self.copyWith(
 exerciseId: null == exerciseId ? _self.exerciseId : exerciseId // ignore: cast_nullable_to_non_nullable
-as String,orderIndex: null == orderIndex ? _self.orderIndex : orderIndex // ignore: cast_nullable_to_non_nullable
+as String,prescription: freezed == prescription ? _self.prescription : prescription // ignore: cast_nullable_to_non_nullable
+as String?,orderIndex: null == orderIndex ? _self.orderIndex : orderIndex // ignore: cast_nullable_to_non_nullable
 as int,sets: null == sets ? _self.sets : sets // ignore: cast_nullable_to_non_nullable
 as List<SetConfigModel>,
   ));
@@ -442,10 +448,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'exercise_id')  String exerciseId,  int orderIndex,  List<SetConfigModel> sets)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'exercise_id')  String exerciseId,  String? prescription,  int orderIndex,  List<SetConfigModel> sets)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ExerciseConfigModel() when $default != null:
-return $default(_that.exerciseId,_that.orderIndex,_that.sets);case _:
+return $default(_that.exerciseId,_that.prescription,_that.orderIndex,_that.sets);case _:
   return orElse();
 
 }
@@ -463,10 +469,10 @@ return $default(_that.exerciseId,_that.orderIndex,_that.sets);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'exercise_id')  String exerciseId,  int orderIndex,  List<SetConfigModel> sets)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'exercise_id')  String exerciseId,  String? prescription,  int orderIndex,  List<SetConfigModel> sets)  $default,) {final _that = this;
 switch (_that) {
 case _ExerciseConfigModel():
-return $default(_that.exerciseId,_that.orderIndex,_that.sets);case _:
+return $default(_that.exerciseId,_that.prescription,_that.orderIndex,_that.sets);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -483,10 +489,10 @@ return $default(_that.exerciseId,_that.orderIndex,_that.sets);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'exercise_id')  String exerciseId,  int orderIndex,  List<SetConfigModel> sets)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'exercise_id')  String exerciseId,  String? prescription,  int orderIndex,  List<SetConfigModel> sets)?  $default,) {final _that = this;
 switch (_that) {
 case _ExerciseConfigModel() when $default != null:
-return $default(_that.exerciseId,_that.orderIndex,_that.sets);case _:
+return $default(_that.exerciseId,_that.prescription,_that.orderIndex,_that.sets);case _:
   return null;
 
 }
@@ -498,10 +504,11 @@ return $default(_that.exerciseId,_that.orderIndex,_that.sets);case _:
 @JsonSerializable()
 
 class _ExerciseConfigModel implements ExerciseConfigModel {
-  const _ExerciseConfigModel({@JsonKey(name: 'exercise_id') required this.exerciseId, this.orderIndex = 0, final  List<SetConfigModel> sets = const []}): _sets = sets;
+  const _ExerciseConfigModel({@JsonKey(name: 'exercise_id') required this.exerciseId, this.prescription, this.orderIndex = 0, final  List<SetConfigModel> sets = const []}): _sets = sets;
   factory _ExerciseConfigModel.fromJson(Map<String, dynamic> json) => _$ExerciseConfigModelFromJson(json);
 
 @override@JsonKey(name: 'exercise_id') final  String exerciseId;
+@override final  String? prescription;
 @override@JsonKey() final  int orderIndex;
  final  List<SetConfigModel> _sets;
 @override@JsonKey() List<SetConfigModel> get sets {
@@ -524,16 +531,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ExerciseConfigModel&&(identical(other.exerciseId, exerciseId) || other.exerciseId == exerciseId)&&(identical(other.orderIndex, orderIndex) || other.orderIndex == orderIndex)&&const DeepCollectionEquality().equals(other._sets, _sets));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ExerciseConfigModel&&(identical(other.exerciseId, exerciseId) || other.exerciseId == exerciseId)&&(identical(other.prescription, prescription) || other.prescription == prescription)&&(identical(other.orderIndex, orderIndex) || other.orderIndex == orderIndex)&&const DeepCollectionEquality().equals(other._sets, _sets));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,exerciseId,orderIndex,const DeepCollectionEquality().hash(_sets));
+int get hashCode => Object.hash(runtimeType,exerciseId,prescription,orderIndex,const DeepCollectionEquality().hash(_sets));
 
 @override
 String toString() {
-  return 'ExerciseConfigModel(exerciseId: $exerciseId, orderIndex: $orderIndex, sets: $sets)';
+  return 'ExerciseConfigModel(exerciseId: $exerciseId, prescription: $prescription, orderIndex: $orderIndex, sets: $sets)';
 }
 
 
@@ -544,7 +551,7 @@ abstract mixin class _$ExerciseConfigModelCopyWith<$Res> implements $ExerciseCon
   factory _$ExerciseConfigModelCopyWith(_ExerciseConfigModel value, $Res Function(_ExerciseConfigModel) _then) = __$ExerciseConfigModelCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'exercise_id') String exerciseId, int orderIndex, List<SetConfigModel> sets
+@JsonKey(name: 'exercise_id') String exerciseId, String? prescription, int orderIndex, List<SetConfigModel> sets
 });
 
 
@@ -561,10 +568,11 @@ class __$ExerciseConfigModelCopyWithImpl<$Res>
 
 /// Create a copy of ExerciseConfigModel
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? exerciseId = null,Object? orderIndex = null,Object? sets = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? exerciseId = null,Object? prescription = freezed,Object? orderIndex = null,Object? sets = null,}) {
   return _then(_ExerciseConfigModel(
 exerciseId: null == exerciseId ? _self.exerciseId : exerciseId // ignore: cast_nullable_to_non_nullable
-as String,orderIndex: null == orderIndex ? _self.orderIndex : orderIndex // ignore: cast_nullable_to_non_nullable
+as String,prescription: freezed == prescription ? _self.prescription : prescription // ignore: cast_nullable_to_non_nullable
+as String?,orderIndex: null == orderIndex ? _self.orderIndex : orderIndex // ignore: cast_nullable_to_non_nullable
 as int,sets: null == sets ? _self._sets : sets // ignore: cast_nullable_to_non_nullable
 as List<SetConfigModel>,
   ));

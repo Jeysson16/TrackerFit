@@ -1,0 +1,145 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isSelf(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    function isSeedOwner() {
+      return signedIn() &&
+        request.auth.token.email in [
+          'jeysson_s.r@hotmail.com',
+          'jeyssonmanuelsanchezrodriguez@gmail.com'
+        ];
+    }
+
+    function createsOwnDocument() {
+      return signedIn() && request.resource.data.user_id == request.auth.uid;
+    }
+
+    function ownsDocument() {
+      return signedIn() && resource.data.user_id == request.auth.uid;
+    }
+
+    match /users/{userId} {
+      allow read: if isSelf(userId) || isSeedOwner();
+      allow create, update: if isSelf(userId);
+      allow delete: if false;
+    }
+
+    match /catalog_sports/{docId} {
+      allow read: if signedIn();
+      allow write: if isSeedOwner();
+    }
+
+    match /catalog_training_types/{docId} {
+      allow read: if signedIn();
+      allow write: if isSeedOwner();
+    }
+
+    match /catalog_muscle_groups/{docId} {
+      allow read: if signedIn();
+      allow write: if isSeedOwner();
+    }
+
+    match /catalog_exercises/{docId} {
+      allow read: if signedIn();
+      allow write: if isSeedOwner();
+    }
+
+    match /catalog_workout_templates/{docId} {
+      allow read: if signedIn();
+      allow write: if isSeedOwner();
+    }
+
+    match /catalog_meta/{docId} {
+      allow read: if signedIn();
+      allow write: if isSeedOwner();
+    }
+
+    match /achievements/{docId} {
+      allow read: if signedIn();
+      allow write: if isSeedOwner();
+    }
+
+    match /food_products/{docId} {
+      allow read: if signedIn();
+      allow write: if isSeedOwner();
+    }
+
+    match /meal_logs/{docId} {
+      allow create: if createsOwnDocument() || isSeedOwner();
+      allow read, update, delete: if ownsDocument() || isSeedOwner();
+    }
+
+    match /user_streaks/{userId} {
+      allow create, update: if isSelf(userId) &&
+        request.resource.data.user_id == request.auth.uid;
+      allow read: if isSelf(userId) || isSeedOwner();
+      allow delete: if false;
+    }
+
+    match /training_cycle_plans/{docId} {
+      allow create: if createsOwnDocument();
+      allow read, update, delete: if ownsDocument();
+    }
+
+    match /workout_sessions/{docId} {
+      allow create: if createsOwnDocument();
+      allow read, update, delete: if ownsDocument();
+    }
+
+    match /training_session_summaries/{docId} {
+      allow create: if createsOwnDocument();
+      allow read, delete: if ownsDocument();
+      allow update: if ownsDocument() && createsOwnDocument();
+    }
+
+    match /training_personal_records/{docId} {
+      allow create: if createsOwnDocument();
+      allow read, delete: if ownsDocument();
+      allow update: if ownsDocument() && createsOwnDocument();
+    }
+
+    match /user_routines/{docId} {
+      allow create: if createsOwnDocument();
+      allow read, delete: if ownsDocument();
+      allow update: if ownsDocument() && createsOwnDocument();
+    }
+
+    match /user_exercises/{docId} {
+      allow create: if createsOwnDocument();
+      allow read, delete: if ownsDocument();
+      allow update: if ownsDocument() && createsOwnDocument();
+    }
+
+    match /nutrition_consultations/{userId} {
+      allow read, create, update, delete: if isSelf(userId);
+    }
+
+    match /personal_records/{docId} {
+      allow create: if createsOwnDocument();
+      allow read, update, delete: if ownsDocument();
+    }
+
+    match /user_achievements/{docId} {
+      allow create: if createsOwnDocument() || isSeedOwner();
+      allow read, update, delete: if ownsDocument() || isSeedOwner();
+    }
+
+    match /user_sports/{docId} {
+      allow create: if createsOwnDocument();
+      allow read, update, delete: if ownsDocument();
+    }
+
+    match /user_workout_templates/{docId} {
+      allow create: if createsOwnDocument();
+      allow read, update, delete: if ownsDocument();
+    }
+  }
+}

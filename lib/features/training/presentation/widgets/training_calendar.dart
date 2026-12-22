@@ -53,7 +53,6 @@ class _TrainingCalendarState extends State<TrainingCalendar> {
             ),
           ),
           eventLoader: (day) {
-            // Find events for this day (ignoring time)
             final normalizedDay = DateTime(day.year, day.month, day.day);
             return widget.events[normalizedDay] ?? [];
           },
@@ -61,14 +60,8 @@ class _TrainingCalendarState extends State<TrainingCalendar> {
             markerBuilder: (context, day, events) {
               if (events.isEmpty) return null;
 
-              // Custom logic for dot color based on completion
-              // Assuming events is a list of WorkoutSession objects or statuses
-              // For simplicity, we just check count
               Color dotColor = Colors.green; // Default completed
 
-              // If we had more logic:
-              // if (missed) dotColor = Colors.red;
-              // if (rest) dotColor = Colors.yellow;
 
               return Positioned(
                 bottom: 1,

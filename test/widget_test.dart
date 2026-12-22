@@ -1,30 +1,58 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smart_fit_ai/core/services/app_auth_service.dart';
+import 'package:smart_fit_ai/core/services/gemini_nutrition_service.dart';
+import 'package:smart_fit_ai/features/nutrition/models/nutrition_consultation.dart';
+import 'package:smart_fit_ai/features/nutrition/presentation/screens/nutrition_consultant_screen.dart';
+import 'package:smart_fit_ai/features/nutrition/repositories/nutrition_consultation_repository.dart';
 
-import 'package:smart_fit_ai/main.dart';
+class _ConversationRepository implements NutritionConsultationRepository {
+  @override
+  Future<List<NutritionMessage>> load(String userId) async => [
+    NutritionMessage(
+      id: 'saved',
+      role: 'model',
+      text: 'Tu conversación guardada.',
+      createdAt: DateTime(2026, 11, 5),
+    ),
+  ];
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
-
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
-  });
+  testWidgets(
+    'Consultant restores history and shows a configuration error when no API key is available',
+    (tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            currentUserIdProvider.overrideWithValue('user'),
+            nutritionConsultationRepositoryProvider.overrideWithValue(
+              _ConversationRepository(),
+            ),
+            geminiNutritionServiceProvider.overrideWithValue(
+              GeminiNutritionService(''),
+            ),
+          ],
+          child: MaterialApp(
+            home: NutritionConsultantScreen(date: DateTime(2026, 11, 5)),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Tu conversación guardada.'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), '¿Qué puedo cenar?');
+      await tester.tap(find.byTooltip('Enviar consulta'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          'El consultor Gemini no está configurado en esta instalación.',
+        ),
+        findsOneWidget,
+      );
+    },
+  );
 }

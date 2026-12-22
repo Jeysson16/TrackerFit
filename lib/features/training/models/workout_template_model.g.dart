@@ -11,6 +11,9 @@ _WorkoutTemplateModel _$WorkoutTemplateModelFromJson(
 ) => _WorkoutTemplateModel(
   id: json['id'] as String,
   name: json['name'] as String,
+  sportIds:
+      (json['sport_ids'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+      const [],
   sportId: json['sport_id'] as String,
   description: json['description'] as String?,
   isSmartGenerated: json['isSmartGenerated'] as bool? ?? false,
@@ -26,6 +29,7 @@ Map<String, dynamic> _$WorkoutTemplateModelToJson(
 ) => <String, dynamic>{
   'id': instance.id,
   'name': instance.name,
+  'sport_ids': instance.sportIds,
   'sport_id': instance.sportId,
   'description': instance.description,
   'isSmartGenerated': instance.isSmartGenerated,

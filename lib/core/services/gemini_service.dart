@@ -1,29 +1,38 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_generative_ai/google_generative_ai.dart';
 
 import '../../features/nutrition/models/meal_log.dart';
+import 'app_config.dart';
 import '../utils/nutrition_calculator.dart';
 
-// NOTE: You should provide the API KEY via environment variables or a secure config
 final geminiServiceProvider = Provider(
-  (ref) => GeminiNutritionService('YOUR_GEMINI_API_KEY'),
+  (ref) => GeminiNutritionService(AppConfig.geminiApiKey),
 );
 
 class GeminiNutritionService {
   final String apiKey;
-  late final GenerativeModel _model;
+  late final GenerativeModel? _model;
 
   GeminiNutritionService(this.apiKey) {
-    _model = GenerativeModel(model: 'gemini-pro', apiKey: apiKey);
+    _model = apiKey.isEmpty
+        ? null
+        : GenerativeModel(model: AppConfig.geminiModel, apiKey: apiKey);
   }
+
+  bool get isConfigured => apiKey.isNotEmpty;
 
   Future<String> generateDailyFeedback({
     required List<MealLog> meals,
     required MacroTargets targets,
     required String userNote,
   }) async {
+    if (_model == null) {
+      return 'El feedback IA no está disponible en este momento.';
+    }
+
     final mealSummary = meals
         .map(
           (m) => {
@@ -64,7 +73,7 @@ Dame un feedback corto, empático y accionable de max 30 palabras.
       final response = await _model.generateContent(content);
       return response.text ?? 'No se pudo generar feedback.';
     } catch (e) {
-      print('Gemini Error: $e');
+      debugPrint('Gemini Error: $e');
       return 'Error conectando con el nutricionista IA.';
     }
   }

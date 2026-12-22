@@ -16,11 +16,9 @@ abstract class WorkoutSessionModel with _$WorkoutSessionModel {
     @JsonKey(name: 'day_rating') int? dayRating,
     String? notes,
 
-    // For Offline Sync
     @JsonKey(name: 'local_id') String? localId,
     @JsonKey(name: 'synced_at') DateTime? syncedAt,
 
-    // Nested objects (Optional, depending on API response structure)
     @JsonKey(name: 'exercise_logs')
     @Default([])
     List<ExerciseLogModel> exercises,
@@ -54,6 +52,8 @@ abstract class SetLogModel with _$SetLogModel {
     @Default(false) bool isCompleted,
     @JsonKey(name: 'weight_kg') double? weightKg,
     int? reps,
+    @JsonKey(name: 'left_reps') int? leftReps,
+    @JsonKey(name: 'right_reps') int? rightReps,
     double? rpe,
     int? rir,
     @JsonKey(name: 'max_velocity') double? maxVelocity,

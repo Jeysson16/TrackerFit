@@ -290,8 +290,7 @@ as int,
 /// @nodoc
 mixin _$Achievement {
 
- String get id; String get name; String get description;@JsonKey(name: 'icon_path') String? get iconPath;@JsonKey(name: 'xp_reward') int get xpReward;// Helper field to check if unlocked in UI
- bool get isUnlocked;
+ String get id; String get name; String get description;@JsonKey(name: 'icon_path') String? get iconPath;@JsonKey(name: 'xp_reward') int get xpReward; bool get isUnlocked;
 /// Create a copy of Achievement
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -498,7 +497,6 @@ class _Achievement implements Achievement {
 @override final  String description;
 @override@JsonKey(name: 'icon_path') final  String? iconPath;
 @override@JsonKey(name: 'xp_reward') final  int xpReward;
-// Helper field to check if unlocked in UI
 @override@JsonKey() final  bool isUnlocked;
 
 /// Create a copy of Achievement

@@ -9,6 +9,10 @@ abstract class WorkoutTemplateModel with _$WorkoutTemplateModel {
   const factory WorkoutTemplateModel({
     required String id,
     required String name,
+
+    /// Deportes incluidos en la distribución semanal. `sportId` se conserva
+    /// para compatibilidad con planes guardados anteriormente.
+    @JsonKey(name: 'sport_ids') @Default([]) List<String> sportIds,
     @JsonKey(name: 'sport_id') required String sportId,
     String? description,
     @Default(false) bool isSmartGenerated,

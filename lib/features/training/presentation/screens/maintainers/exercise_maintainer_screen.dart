@@ -1,9 +1,11 @@
+import '../../widgets/exercise_image.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
+
+import '../../../../../core/services/app_auth_service.dart';
 import '../../../models/exercise_model.dart';
-import '../../../models/sport_model.dart';
-import '../../../models/muscle_group_model.dart';
 import '../../../models/training_type_model.dart';
 import '../../../repositories/training_repository.dart';
 
@@ -11,218 +13,173 @@ class ExerciseMaintainerScreen extends ConsumerStatefulWidget {
   const ExerciseMaintainerScreen({super.key});
 
   @override
-  ConsumerState<ExerciseMaintainerScreen> createState() => _ExerciseMaintainerScreenState();
+  ConsumerState<ExerciseMaintainerScreen> createState() =>
+      _ExerciseMaintainerScreenState();
 }
 
-class _ExerciseMaintainerScreenState extends ConsumerState<ExerciseMaintainerScreen> {
-  final _formKey = GlobalKey<FormState>();
-  final _nameController = TextEditingController();
-  final _descController = TextEditingController();
-  String? _selectedSportId;
-  
-  Set<String> _selectedPrimaryMuscles = {};
-  Set<String> _selectedSecondaryMuscles = {};
-  Set<String> _selectedTrainingTypes = {};
-
-  List<ExerciseModel> _exercises = [];
-  List<SportModel> _sports = [];
-  List<MuscleGroupModel> _muscles = [];
-  List<TrainingTypeModel> _trainingTypes = [];
+class _ExerciseMaintainerScreenState
+    extends ConsumerState<ExerciseMaintainerScreen> {
+  final _searchController = TextEditingController();
+  final Set<String> _selectedTypeIds = {};
 
   @override
   void initState() {
     super.initState();
-    _loadData();
-  }
-
-  void _loadData() {
-    final repo = ref.read(trainingRepositoryProvider);
-    setState(() {
-      _exercises = repo.getExercises();
-      _sports = repo.getSports();
-      _muscles = repo.getMuscleGroups();
-      _trainingTypes = repo.getTrainingTypes();
-      
-      if (_sports.isNotEmpty && _selectedSportId == null) {
-        _selectedSportId = _sports.first.id;
-      }
-    });
-  }
-
-  Future<void> _saveExercise() async {
-    if (_formKey.currentState!.validate() && _selectedSportId != null) {
-      if (_selectedPrimaryMuscles.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Seleccione al menos un músculo principal')));
-        return;
-      }
-      
-      final repo = ref.read(trainingRepositoryProvider);
-      final exercise = ExerciseModel(
-        id: const Uuid().v4(),
-        name: _nameController.text,
-        sportId: _selectedSportId!,
-        description: _descController.text,
-        primaryMuscles: _selectedPrimaryMuscles.toList(),
-        secondaryMuscles: _selectedSecondaryMuscles.toList(),
-        trainingTypes: _selectedTrainingTypes.toList(),
-      );
-      await repo.saveExercise(exercise);
-      
-      _nameController.clear();
-      _descController.clear();
-      setState(() {
-        _selectedPrimaryMuscles.clear();
-        _selectedSecondaryMuscles.clear();
-        _selectedTrainingTypes.clear();
-      });
-      _loadData();
-      
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Ejercicio guardado')),
-        );
-      }
-    }
-  }
-
-  Future<void> _deleteExercise(String id) async {
-    final repo = ref.read(trainingRepositoryProvider);
-    await repo.deleteExercise(id);
-    _loadData();
+    _searchController.addListener(() => setState(() {}));
   }
 
   @override
   Widget build(BuildContext context) {
-    final currentSportTypes = _trainingTypes.where((t) => t.sportId == _selectedSportId).toList();
+    final repo = ref.watch(trainingRepositoryProvider);
+    final types = repo.getTrainingTypes();
+    final query = _searchController.text.trim().toLowerCase();
+    var exercises = repo.getExercises();
+    if (_selectedTypeIds.isNotEmpty) {
+      exercises = exercises
+          .where(
+            (exercise) => exercise.trainingTypes.any(_selectedTypeIds.contains),
+          )
+          .toList();
+    }
+    if (query.isNotEmpty) {
+      exercises = exercises
+          .where(
+            (exercise) =>
+                '${exercise.name} ${exercise.description ?? ''} ${exercise.primaryMuscles.join(' ')}'
+                    .toLowerCase()
+                    .contains(query),
+          )
+          .toList();
+    }
+    exercises.sort((a, b) => a.name.compareTo(b.name));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Ejercicios')),
-      body: _sports.isEmpty ? const Center(child: Text('Crea un deporte primero')) 
-      : SingleChildScrollView(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    DropdownButtonFormField<String>(
-                      value: _selectedSportId,
-                      decoration: const InputDecoration(labelText: 'Deporte', border: OutlineInputBorder()),
-                      items: _sports.map((s) => DropdownMenuItem(value: s.id, child: Text(s.name))).toList(),
-                      onChanged: (val) {
-                        setState(() {
-                          _selectedSportId = val;
-                          _selectedTrainingTypes.clear(); // Reset types when sport changes
-                        });
-                      },
-                    ),
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _nameController,
-                      decoration: const InputDecoration(labelText: 'Nombre del Ejercicio', border: OutlineInputBorder()),
-                      validator: (v) => v!.isEmpty ? 'Requerido' : null,
-                    ),
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _descController,
-                      decoration: const InputDecoration(labelText: 'Descripción (Opcional)', border: OutlineInputBorder()),
-                    ),
-                    const SizedBox(height: 24),
-                    
-                    const Text('Tipos de Entrenamiento:', style: TextStyle(fontWeight: FontWeight.bold)),
-                    Wrap(
-                      spacing: 8,
-                      children: currentSportTypes.map((t) {
-                        return FilterChip(
-                          label: Text(t.name),
-                          selected: _selectedTrainingTypes.contains(t.id),
-                          onSelected: (bool selected) {
-                            setState(() {
-                              if (selected) _selectedTrainingTypes.add(t.id);
-                              else _selectedTrainingTypes.remove(t.id);
-                            });
-                          },
-                        );
-                      }).toList(),
-                    ),
-                    const SizedBox(height: 16),
-
-                    const Text('Músculos Principales:', style: TextStyle(fontWeight: FontWeight.bold)),
-                    Wrap(
-                      spacing: 8,
-                      children: _muscles.map((m) {
-                        return FilterChip(
-                          label: Text(m.name),
-                          selectedColor: Colors.blue.shade200,
-                          selected: _selectedPrimaryMuscles.contains(m.id),
-                          onSelected: (bool selected) {
-                            setState(() {
-                              if (selected) {
-                                _selectedPrimaryMuscles.add(m.id);
-                                _selectedSecondaryMuscles.remove(m.id); // Cannot be both
-                              } else {
-                                _selectedPrimaryMuscles.remove(m.id);
-                              }
-                            });
-                          },
-                        );
-                      }).toList(),
-                    ),
-                    const SizedBox(height: 16),
-
-                    const Text('Músculos Secundarios:', style: TextStyle(fontWeight: FontWeight.bold)),
-                    Wrap(
-                      spacing: 8,
-                      children: _muscles.map((m) {
-                        return FilterChip(
-                          label: Text(m.name),
-                          selectedColor: Colors.purple.shade200,
-                          selected: _selectedSecondaryMuscles.contains(m.id),
-                          onSelected: (bool selected) {
-                            setState(() {
-                              if (selected) {
-                                if (!_selectedPrimaryMuscles.contains(m.id)) {
-                                  _selectedSecondaryMuscles.add(m.id);
-                                }
-                              } else {
-                                _selectedSecondaryMuscles.remove(m.id);
-                              }
-                            });
-                          },
-                        );
-                      }).toList(),
-                    ),
-                    
-                    const SizedBox(height: 24),
-                    ElevatedButton(
-                      onPressed: _saveExercise,
-                      style: ElevatedButton.styleFrom(minimumSize: const Size(double.infinity, 48)),
-                      child: const Text('Guardar Ejercicio'),
-                    ),
-                  ],
-                ),
+      backgroundColor: const Color(0xFFF7F8FC),
+      appBar: AppBar(title: const Text('Biblioteca de ejercicios')),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () async {
+          final saved = await Navigator.push<bool>(
+            context,
+            MaterialPageRoute(builder: (_) => const _CustomExerciseScreen()),
+          );
+          if (saved == true && mounted) setState(() {});
+        },
+        icon: const Icon(Icons.add),
+        label: const Text('Ejercicio personal'),
+      ),
+      body: Column(
+        children: [
+          Container(
+            margin: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: const Color(0xFF111827),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: const Text(
+              'Explora el catálogo por tipo de entrenamiento o crea ejercicios propios para tus sesiones.',
+              style: TextStyle(color: Colors.white, height: 1.35),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: TextField(
+              controller: _searchController,
+              decoration: const InputDecoration(
+                hintText: 'Buscar ejercicio, músculo o equipo',
+                prefixIcon: Icon(Icons.search),
               ),
             ),
-            const Divider(),
-            ListView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: _exercises.length,
-              itemBuilder: (context, index) {
-                final ex = _exercises[index];
-                final sportName = _sports.firstWhere((s) => s.id == ex.sportId, orElse: () => const SportModel(id: '', name: 'Unk')).name;
-                return ListTile(
-                  title: Text(ex.name),
-                  subtitle: Text(sportName),
-                  trailing: IconButton(
-                    icon: const Icon(Icons.delete, color: Colors.red),
-                    onPressed: () => _deleteExercise(ex.id),
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 42,
+            child: ListView(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              scrollDirection: Axis.horizontal,
+              children: types
+                  .map(
+                    (type) => Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: FilterChip(
+                        label: Text(type.name),
+                        selected: _selectedTypeIds.contains(type.id),
+                        onSelected: (selected) => setState(
+                          () => selected
+                              ? _selectedTypeIds.add(type.id)
+                              : _selectedTypeIds.remove(type.id),
+                        ),
+                      ),
+                    ),
+                  )
+                  .toList(),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Expanded(
+            child: exercises.isEmpty
+                ? const Center(
+                    child: Text('No hay ejercicios para este filtro.'),
+                  )
+                : ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 100),
+                    itemCount: exercises.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 10),
+                    itemBuilder: (context, index) =>
+                        _exerciseTile(exercises[index], types),
                   ),
-                );
-              },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _exerciseTile(
+    ExerciseModel exercise,
+    List<TrainingTypeModel> allTypes,
+  ) {
+    final linkedTypes = allTypes.where(
+      (type) => exercise.trainingTypes.contains(type.id),
+    );
+    return Card(
+      child: ListTile(
+        contentPadding: const EdgeInsets.all(12),
+        leading: ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: SizedBox(
+            width: 58,
+            height: 58,
+            child: ExerciseImage(exercise),
+          ),
+        ),
+        title: Text(
+          exercise.name,
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: 4),
+            Text(
+              exercise.primaryMuscles.join(' · '),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 5),
+            Wrap(
+              spacing: 4,
+              children: linkedTypes
+                  .take(2)
+                  .map(
+                    (type) => Chip(
+                      label: Text(
+                        type.name,
+                        style: const TextStyle(fontSize: 10),
+                      ),
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  )
+                  .toList(),
             ),
           ],
         ),
@@ -232,8 +189,154 @@ class _ExerciseMaintainerScreenState extends ConsumerState<ExerciseMaintainerScr
 
   @override
   void dispose() {
-    _nameController.dispose();
-    _descController.dispose();
+    _searchController.dispose();
+    super.dispose();
+  }
+}
+
+class _CustomExerciseScreen extends ConsumerStatefulWidget {
+  const _CustomExerciseScreen();
+
+  @override
+  ConsumerState<_CustomExerciseScreen> createState() =>
+      _CustomExerciseScreenState();
+}
+
+class _CustomExerciseScreenState extends ConsumerState<_CustomExerciseScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _name = TextEditingController();
+  final _description = TextEditingController();
+  final Set<String> _typeIds = {};
+  final Set<String> _primaryMuscles = {};
+
+  Future<void> _save() async {
+    if (!_formKey.currentState!.validate() || _typeIds.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Indica al menos un tipo de entrenamiento.'),
+        ),
+      );
+      return;
+    }
+    final repo = ref.read(trainingRepositoryProvider);
+    final types = repo.getTrainingTypes();
+    final primarySport = types
+        .firstWhere((type) => _typeIds.contains(type.id))
+        .sportId;
+    final exercise = ExerciseModel(
+      id: const Uuid().v4(),
+      name: _name.text.trim(),
+      sportId: primarySport,
+      description: _description.text.trim().isEmpty
+          ? null
+          : _description.text.trim(),
+      primaryMuscles: _primaryMuscles.toList(),
+      trainingTypes: _typeIds.toList(),
+      secondaryMuscles: const [],
+    );
+    await repo.saveExercise(exercise);
+    final userId = ref.read(currentUserIdProvider);
+    if (userId != null && userId.isNotEmpty) {
+      await FirebaseFirestore.instance
+          .collection('user_exercises')
+          .doc(exercise.id)
+          .set({
+            ...exercise.toJson(),
+            'user_id': userId,
+          }, SetOptions(merge: true));
+    }
+    if (mounted) Navigator.pop(context, true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final repo = ref.watch(trainingRepositoryProvider);
+    final types = repo.getTrainingTypes();
+    final muscles = repo.getMuscleGroups();
+    return Scaffold(
+      appBar: AppBar(title: const Text('Nuevo ejercicio personal')),
+      body: Form(
+        key: _formKey,
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            TextFormField(
+              controller: _name,
+              decoration: const InputDecoration(labelText: 'Nombre'),
+              validator: (value) => value == null || value.trim().isEmpty
+                  ? 'Ingresa un nombre'
+                  : null,
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
+              controller: _description,
+              maxLines: 3,
+              decoration: const InputDecoration(
+                labelText: 'Descripción o indicaciones',
+              ),
+            ),
+            const SizedBox(height: 20),
+            const Text(
+              'Tipos de entrenamiento',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: types
+                  .map(
+                    (type) => FilterChip(
+                      label: Text(type.name),
+                      selected: _typeIds.contains(type.id),
+                      onSelected: (selected) => setState(
+                        () => selected
+                            ? _typeIds.add(type.id)
+                            : _typeIds.remove(type.id),
+                      ),
+                    ),
+                  )
+                  .toList(),
+            ),
+            const SizedBox(height: 20),
+            const Text(
+              'Músculos principales',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: muscles
+                  .map(
+                    (muscle) => FilterChip(
+                      label: Text(muscle.name),
+                      selected: _primaryMuscles.contains(muscle.id),
+                      onSelected: (selected) => setState(
+                        () => selected
+                            ? _primaryMuscles.add(muscle.id)
+                            : _primaryMuscles.remove(muscle.id),
+                      ),
+                    ),
+                  )
+                  .toList(),
+            ),
+            const SizedBox(height: 28),
+            FilledButton.icon(
+              onPressed: _save,
+              icon: const Icon(Icons.save_outlined),
+              label: const Text('Guardar ejercicio'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _description.dispose();
     super.dispose();
   }
 }

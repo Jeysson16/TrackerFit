@@ -27,7 +27,6 @@ abstract class Achievement with _$Achievement {
     required String description,
     @JsonKey(name: 'icon_path') String? iconPath,
     @JsonKey(name: 'xp_reward') @Default(0) int xpReward,
-    // Helper field to check if unlocked in UI
     @Default(false) bool isUnlocked,
   }) = _Achievement;
 

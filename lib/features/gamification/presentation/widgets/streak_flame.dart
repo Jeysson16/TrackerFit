@@ -19,13 +19,10 @@ class StreakFlame extends ConsumerWidget {
         final isActive = count > 0;
 
         return Tooltip(
-          message: 'Current Streak: $count days',
+          message: 'Racha actual: $count días',
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Lottie Animation or Static Icon
-              // Using a colored Icon with a glow effect for simplicity if Lottie asset not present
-              // In real app, replace with Lottie.asset('assets/flame.json')
               Stack(
                 alignment: Alignment.center,
                 children: [
@@ -37,7 +34,7 @@ class StreakFlame extends ConsumerWidget {
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.orange.withOpacity(0.6),
+                            color: Colors.orange.withValues(alpha: 0.6),
                             blurRadius: 10,
                             spreadRadius: 2,
                           ),

@@ -1,92 +1,99 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'local_storage_service.dart';
 
-final syncControllerProvider = Provider(
-  (ref) =>
-      SyncController(ref.read(localStorageProvider), FirebaseFirestore.instance),
-);
+import 'local_storage_service.dart';
+import '../utils/json_compat.dart';
+
+final syncControllerProvider = Provider((ref) {
+  final controller = SyncController(
+    ref.read(localStorageProvider),
+    FirebaseFirestore.instance,
+  );
+  ref.onDispose(controller.dispose);
+  unawaited(controller.init());
+  return controller;
+});
 
 class SyncController {
   final LocalStorageService _localStorage;
   final FirebaseFirestore _firestore;
+  final Future<void> Function(Map<String, dynamic>)? uploader;
+  StreamSubscription<List<ConnectivityResult>>? _subscription;
+  Timer? _retryTimer;
+  bool _syncing = false;
 
-  SyncController(this._localStorage, this._firestore);
+  SyncController(this._localStorage, this._firestore, {this.uploader});
 
   Future<void> init() async {
-    // Listen for connectivity changes
-    Connectivity().onConnectivityChanged.listen((
-      List<ConnectivityResult> result,
-    ) {
+    _subscription ??= Connectivity().onConnectivityChanged.listen((result) {
       if (!result.contains(ConnectivityResult.none)) {
-        syncPendingData();
+        unawaited(syncPendingData());
       }
     });
+    _retryTimer ??= Timer.periodic(const Duration(seconds: 30), (_) {
+      unawaited(syncPendingData());
+    });
+    await syncPendingData();
+  }
+
+  void dispose() {
+    _subscription?.cancel();
+    _retryTimer?.cancel();
   }
 
   Future<void> syncPendingData() async {
-    final queue = _localStorage.getSyncQueue();
-    if (queue.isEmpty) return;
-
-    print('Syncing ${queue.length} items...');
-
-    // Simple implementation: iterate and push
-    // In a real app, you'd batch requests or handle retries more robustly
-    for (int i = 0; i < queue.length; i++) {
-      final item = queue[i];
-      final type = item['type'];
-      final id = item['id'];
-
-      try {
-        if (type == 'workout') {
-          await _syncWorkout(id);
+    if (_syncing) return;
+    _syncing = true;
+    try {
+      final entries = _localStorage.getSyncEntries();
+      for (final entry in entries.entries) {
+        try {
+          await (uploader?.call(entry.value) ?? _upload(entry.value)).timeout(
+            const Duration(seconds: 15),
+          );
+          await _localStorage.acknowledgeSyncEntry(
+            entry.key,
+            (entry.value['revision'] ?? entry.value['timestamp']) as String?,
+          );
+        } catch (_) {
+          debugPrint('Sincronización pendiente: ${entry.value['type']}');
         }
-        // Remove from queue if successful
-        // Note: Removing by index while iterating can be tricky if not careful,
-        // but since we read the whole queue snapshot, we should clear the specific item or rebuild queue.
-        // For simplicity here, we'll clear the whole queue at the end if all succeed,
-        // or improved: delete processed item.
-        // Here we just print success.
-        print('Synced $type $id');
-      } catch (e) {
-        print('Failed to sync $type $id: $e');
       }
+    } finally {
+      _syncing = false;
     }
-
-    // Naive clear for this example.
-    // Ideally: remove only successful ones.
-    await _localStorage.clearSyncQueue();
   }
 
-  Future<void> _syncWorkout(String localId) async {
-    final workouts = _localStorage.getAllWorkouts();
-    final workout = workouts.firstWhere(
-      (w) => w.localId == localId,
-      orElse: () => throw Exception('Workout not found locally'),
+  Future<void> _upload(Map<String, dynamic> item) async {
+    if (item['type'] == 'document') {
+      await _firestore
+          .collection(item['collection'] as String)
+          .doc(item['id'] as String)
+          .set(
+            Map<String, dynamic>.from(item['data'] as Map),
+            SetOptions(merge: true),
+          );
+      return;
+    }
+    if (item['type'] != 'workout') {
+      throw StateError('Tipo de sincronización desconocido.');
+    }
+    final workout = _localStorage.getAllWorkouts().firstWhere(
+      (workout) => workout.localId == item['id'],
     );
-
-    // Convert to Firebase JSON (removing local-only fields if necessary)
-    // Here we use the same model, but we should ensure 'id' is handled if it's a UUID generated locally or by DB.
-    // If localId is used as temp ID, we might need to swap it.
-
-    final workoutJson = workout.toJson();
-
-    // Use Firestore set with merge to effectively upsert
-    final docRef = _firestore.collection('workout_sessions').doc(localId); // Using localId as document ID for simplicity, assuming it's a UUID
-    
-    // We can add a 'synced_at' timestamp
-    workoutJson['synced_at'] = FieldValue.serverTimestamp();
-
-    await docRef.set(workoutJson, SetOptions(merge: true));
-
-    // Get the timestamp we just wrote, or just use DateTime.now() since Firestore doesn't return the payload on set.
-    // To be precise we could just mark it synced locally.
-    final updatedWorkout = workout.copyWith(
-      id: docRef.id,
-      syncedAt: DateTime.now(),
+    final doc = _firestore
+        .collection('workout_sessions')
+        .doc(item['id'] as String);
+    await doc.set({
+      ...toJsonCompatibleMap(workout.toJson()),
+      'synced_at': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
+    await _localStorage.saveWorkout(
+      workout.copyWith(id: doc.id, syncedAt: DateTime.now()),
     );
-
-    await _localStorage.saveWorkout(updatedWorkout);
   }
 }

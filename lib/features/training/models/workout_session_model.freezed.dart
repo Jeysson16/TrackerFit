@@ -15,9 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$WorkoutSessionModel {
 
- String? get id;@JsonKey(name: 'user_id') String get userId;@JsonKey(name: 'routine_id') String? get routineId;@JsonKey(name: 'workout_day_id') String? get workoutDayId; String? get name;@JsonKey(name: 'start_time') DateTime get startTime;@JsonKey(name: 'end_time') DateTime? get endTime;@JsonKey(name: 'day_rating') int? get dayRating; String? get notes;// For Offline Sync
-@JsonKey(name: 'local_id') String? get localId;@JsonKey(name: 'synced_at') DateTime? get syncedAt;// Nested objects (Optional, depending on API response structure)
-@JsonKey(name: 'exercise_logs') List<ExerciseLogModel> get exercises;
+ String? get id;@JsonKey(name: 'user_id') String get userId;@JsonKey(name: 'routine_id') String? get routineId;@JsonKey(name: 'workout_day_id') String? get workoutDayId; String? get name;@JsonKey(name: 'start_time') DateTime get startTime;@JsonKey(name: 'end_time') DateTime? get endTime;@JsonKey(name: 'day_rating') int? get dayRating; String? get notes;@JsonKey(name: 'local_id') String? get localId;@JsonKey(name: 'synced_at') DateTime? get syncedAt;@JsonKey(name: 'exercise_logs') List<ExerciseLogModel> get exercises;
 /// Create a copy of WorkoutSessionModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -234,12 +232,9 @@ class _WorkoutSessionModel implements WorkoutSessionModel {
 @override@JsonKey(name: 'end_time') final  DateTime? endTime;
 @override@JsonKey(name: 'day_rating') final  int? dayRating;
 @override final  String? notes;
-// For Offline Sync
 @override@JsonKey(name: 'local_id') final  String? localId;
 @override@JsonKey(name: 'synced_at') final  DateTime? syncedAt;
-// Nested objects (Optional, depending on API response structure)
  final  List<ExerciseLogModel> _exercises;
-// Nested objects (Optional, depending on API response structure)
 @override@JsonKey(name: 'exercise_logs') List<ExerciseLogModel> get exercises {
   if (_exercises is EqualUnmodifiableListView) return _exercises;
   // ignore: implicit_dynamic_type
@@ -603,7 +598,7 @@ as List<SetLogModel>,
 /// @nodoc
 mixin _$SetLogModel {
 
- String? get id;@JsonKey(name: 'set_order') int get setOrder;@JsonKey(name: 'is_drop_set') bool get isDropSet; bool get isWarmup; bool get isCompleted;@JsonKey(name: 'weight_kg') double? get weightKg; int? get reps; double? get rpe; int? get rir;@JsonKey(name: 'max_velocity') double? get maxVelocity;@JsonKey(name: 'duration_seconds') int? get durationSeconds;@JsonKey(name: 'rest_seconds') int? get restSeconds;
+ String? get id;@JsonKey(name: 'set_order') int get setOrder;@JsonKey(name: 'is_drop_set') bool get isDropSet; bool get isWarmup; bool get isCompleted;@JsonKey(name: 'weight_kg') double? get weightKg; int? get reps;@JsonKey(name: 'left_reps') int? get leftReps;@JsonKey(name: 'right_reps') int? get rightReps; double? get rpe; int? get rir;@JsonKey(name: 'max_velocity') double? get maxVelocity;@JsonKey(name: 'duration_seconds') int? get durationSeconds;@JsonKey(name: 'rest_seconds') int? get restSeconds;
 /// Create a copy of SetLogModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -616,16 +611,16 @@ $SetLogModelCopyWith<SetLogModel> get copyWith => _$SetLogModelCopyWithImpl<SetL
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SetLogModel&&(identical(other.id, id) || other.id == id)&&(identical(other.setOrder, setOrder) || other.setOrder == setOrder)&&(identical(other.isDropSet, isDropSet) || other.isDropSet == isDropSet)&&(identical(other.isWarmup, isWarmup) || other.isWarmup == isWarmup)&&(identical(other.isCompleted, isCompleted) || other.isCompleted == isCompleted)&&(identical(other.weightKg, weightKg) || other.weightKg == weightKg)&&(identical(other.reps, reps) || other.reps == reps)&&(identical(other.rpe, rpe) || other.rpe == rpe)&&(identical(other.rir, rir) || other.rir == rir)&&(identical(other.maxVelocity, maxVelocity) || other.maxVelocity == maxVelocity)&&(identical(other.durationSeconds, durationSeconds) || other.durationSeconds == durationSeconds)&&(identical(other.restSeconds, restSeconds) || other.restSeconds == restSeconds));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SetLogModel&&(identical(other.id, id) || other.id == id)&&(identical(other.setOrder, setOrder) || other.setOrder == setOrder)&&(identical(other.isDropSet, isDropSet) || other.isDropSet == isDropSet)&&(identical(other.isWarmup, isWarmup) || other.isWarmup == isWarmup)&&(identical(other.isCompleted, isCompleted) || other.isCompleted == isCompleted)&&(identical(other.weightKg, weightKg) || other.weightKg == weightKg)&&(identical(other.reps, reps) || other.reps == reps)&&(identical(other.leftReps, leftReps) || other.leftReps == leftReps)&&(identical(other.rightReps, rightReps) || other.rightReps == rightReps)&&(identical(other.rpe, rpe) || other.rpe == rpe)&&(identical(other.rir, rir) || other.rir == rir)&&(identical(other.maxVelocity, maxVelocity) || other.maxVelocity == maxVelocity)&&(identical(other.durationSeconds, durationSeconds) || other.durationSeconds == durationSeconds)&&(identical(other.restSeconds, restSeconds) || other.restSeconds == restSeconds));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,setOrder,isDropSet,isWarmup,isCompleted,weightKg,reps,rpe,rir,maxVelocity,durationSeconds,restSeconds);
+int get hashCode => Object.hash(runtimeType,id,setOrder,isDropSet,isWarmup,isCompleted,weightKg,reps,leftReps,rightReps,rpe,rir,maxVelocity,durationSeconds,restSeconds);
 
 @override
 String toString() {
-  return 'SetLogModel(id: $id, setOrder: $setOrder, isDropSet: $isDropSet, isWarmup: $isWarmup, isCompleted: $isCompleted, weightKg: $weightKg, reps: $reps, rpe: $rpe, rir: $rir, maxVelocity: $maxVelocity, durationSeconds: $durationSeconds, restSeconds: $restSeconds)';
+  return 'SetLogModel(id: $id, setOrder: $setOrder, isDropSet: $isDropSet, isWarmup: $isWarmup, isCompleted: $isCompleted, weightKg: $weightKg, reps: $reps, leftReps: $leftReps, rightReps: $rightReps, rpe: $rpe, rir: $rir, maxVelocity: $maxVelocity, durationSeconds: $durationSeconds, restSeconds: $restSeconds)';
 }
 
 
@@ -636,7 +631,7 @@ abstract mixin class $SetLogModelCopyWith<$Res>  {
   factory $SetLogModelCopyWith(SetLogModel value, $Res Function(SetLogModel) _then) = _$SetLogModelCopyWithImpl;
 @useResult
 $Res call({
- String? id,@JsonKey(name: 'set_order') int setOrder,@JsonKey(name: 'is_drop_set') bool isDropSet, bool isWarmup, bool isCompleted,@JsonKey(name: 'weight_kg') double? weightKg, int? reps, double? rpe, int? rir,@JsonKey(name: 'max_velocity') double? maxVelocity,@JsonKey(name: 'duration_seconds') int? durationSeconds,@JsonKey(name: 'rest_seconds') int? restSeconds
+ String? id,@JsonKey(name: 'set_order') int setOrder,@JsonKey(name: 'is_drop_set') bool isDropSet, bool isWarmup, bool isCompleted,@JsonKey(name: 'weight_kg') double? weightKg, int? reps,@JsonKey(name: 'left_reps') int? leftReps,@JsonKey(name: 'right_reps') int? rightReps, double? rpe, int? rir,@JsonKey(name: 'max_velocity') double? maxVelocity,@JsonKey(name: 'duration_seconds') int? durationSeconds,@JsonKey(name: 'rest_seconds') int? restSeconds
 });
 
 
@@ -653,7 +648,7 @@ class _$SetLogModelCopyWithImpl<$Res>
 
 /// Create a copy of SetLogModel
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? setOrder = null,Object? isDropSet = null,Object? isWarmup = null,Object? isCompleted = null,Object? weightKg = freezed,Object? reps = freezed,Object? rpe = freezed,Object? rir = freezed,Object? maxVelocity = freezed,Object? durationSeconds = freezed,Object? restSeconds = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? setOrder = null,Object? isDropSet = null,Object? isWarmup = null,Object? isCompleted = null,Object? weightKg = freezed,Object? reps = freezed,Object? leftReps = freezed,Object? rightReps = freezed,Object? rpe = freezed,Object? rir = freezed,Object? maxVelocity = freezed,Object? durationSeconds = freezed,Object? restSeconds = freezed,}) {
   return _then(_self.copyWith(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String?,setOrder: null == setOrder ? _self.setOrder : setOrder // ignore: cast_nullable_to_non_nullable
@@ -662,6 +657,8 @@ as bool,isWarmup: null == isWarmup ? _self.isWarmup : isWarmup // ignore: cast_n
 as bool,isCompleted: null == isCompleted ? _self.isCompleted : isCompleted // ignore: cast_nullable_to_non_nullable
 as bool,weightKg: freezed == weightKg ? _self.weightKg : weightKg // ignore: cast_nullable_to_non_nullable
 as double?,reps: freezed == reps ? _self.reps : reps // ignore: cast_nullable_to_non_nullable
+as int?,leftReps: freezed == leftReps ? _self.leftReps : leftReps // ignore: cast_nullable_to_non_nullable
+as int?,rightReps: freezed == rightReps ? _self.rightReps : rightReps // ignore: cast_nullable_to_non_nullable
 as int?,rpe: freezed == rpe ? _self.rpe : rpe // ignore: cast_nullable_to_non_nullable
 as double?,rir: freezed == rir ? _self.rir : rir // ignore: cast_nullable_to_non_nullable
 as int?,maxVelocity: freezed == maxVelocity ? _self.maxVelocity : maxVelocity // ignore: cast_nullable_to_non_nullable
@@ -752,10 +749,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? id, @JsonKey(name: 'set_order')  int setOrder, @JsonKey(name: 'is_drop_set')  bool isDropSet,  bool isWarmup,  bool isCompleted, @JsonKey(name: 'weight_kg')  double? weightKg,  int? reps,  double? rpe,  int? rir, @JsonKey(name: 'max_velocity')  double? maxVelocity, @JsonKey(name: 'duration_seconds')  int? durationSeconds, @JsonKey(name: 'rest_seconds')  int? restSeconds)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? id, @JsonKey(name: 'set_order')  int setOrder, @JsonKey(name: 'is_drop_set')  bool isDropSet,  bool isWarmup,  bool isCompleted, @JsonKey(name: 'weight_kg')  double? weightKg,  int? reps, @JsonKey(name: 'left_reps')  int? leftReps, @JsonKey(name: 'right_reps')  int? rightReps,  double? rpe,  int? rir, @JsonKey(name: 'max_velocity')  double? maxVelocity, @JsonKey(name: 'duration_seconds')  int? durationSeconds, @JsonKey(name: 'rest_seconds')  int? restSeconds)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SetLogModel() when $default != null:
-return $default(_that.id,_that.setOrder,_that.isDropSet,_that.isWarmup,_that.isCompleted,_that.weightKg,_that.reps,_that.rpe,_that.rir,_that.maxVelocity,_that.durationSeconds,_that.restSeconds);case _:
+return $default(_that.id,_that.setOrder,_that.isDropSet,_that.isWarmup,_that.isCompleted,_that.weightKg,_that.reps,_that.leftReps,_that.rightReps,_that.rpe,_that.rir,_that.maxVelocity,_that.durationSeconds,_that.restSeconds);case _:
   return orElse();
 
 }
@@ -773,10 +770,10 @@ return $default(_that.id,_that.setOrder,_that.isDropSet,_that.isWarmup,_that.isC
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? id, @JsonKey(name: 'set_order')  int setOrder, @JsonKey(name: 'is_drop_set')  bool isDropSet,  bool isWarmup,  bool isCompleted, @JsonKey(name: 'weight_kg')  double? weightKg,  int? reps,  double? rpe,  int? rir, @JsonKey(name: 'max_velocity')  double? maxVelocity, @JsonKey(name: 'duration_seconds')  int? durationSeconds, @JsonKey(name: 'rest_seconds')  int? restSeconds)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? id, @JsonKey(name: 'set_order')  int setOrder, @JsonKey(name: 'is_drop_set')  bool isDropSet,  bool isWarmup,  bool isCompleted, @JsonKey(name: 'weight_kg')  double? weightKg,  int? reps, @JsonKey(name: 'left_reps')  int? leftReps, @JsonKey(name: 'right_reps')  int? rightReps,  double? rpe,  int? rir, @JsonKey(name: 'max_velocity')  double? maxVelocity, @JsonKey(name: 'duration_seconds')  int? durationSeconds, @JsonKey(name: 'rest_seconds')  int? restSeconds)  $default,) {final _that = this;
 switch (_that) {
 case _SetLogModel():
-return $default(_that.id,_that.setOrder,_that.isDropSet,_that.isWarmup,_that.isCompleted,_that.weightKg,_that.reps,_that.rpe,_that.rir,_that.maxVelocity,_that.durationSeconds,_that.restSeconds);case _:
+return $default(_that.id,_that.setOrder,_that.isDropSet,_that.isWarmup,_that.isCompleted,_that.weightKg,_that.reps,_that.leftReps,_that.rightReps,_that.rpe,_that.rir,_that.maxVelocity,_that.durationSeconds,_that.restSeconds);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -793,10 +790,10 @@ return $default(_that.id,_that.setOrder,_that.isDropSet,_that.isWarmup,_that.isC
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? id, @JsonKey(name: 'set_order')  int setOrder, @JsonKey(name: 'is_drop_set')  bool isDropSet,  bool isWarmup,  bool isCompleted, @JsonKey(name: 'weight_kg')  double? weightKg,  int? reps,  double? rpe,  int? rir, @JsonKey(name: 'max_velocity')  double? maxVelocity, @JsonKey(name: 'duration_seconds')  int? durationSeconds, @JsonKey(name: 'rest_seconds')  int? restSeconds)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? id, @JsonKey(name: 'set_order')  int setOrder, @JsonKey(name: 'is_drop_set')  bool isDropSet,  bool isWarmup,  bool isCompleted, @JsonKey(name: 'weight_kg')  double? weightKg,  int? reps, @JsonKey(name: 'left_reps')  int? leftReps, @JsonKey(name: 'right_reps')  int? rightReps,  double? rpe,  int? rir, @JsonKey(name: 'max_velocity')  double? maxVelocity, @JsonKey(name: 'duration_seconds')  int? durationSeconds, @JsonKey(name: 'rest_seconds')  int? restSeconds)?  $default,) {final _that = this;
 switch (_that) {
 case _SetLogModel() when $default != null:
-return $default(_that.id,_that.setOrder,_that.isDropSet,_that.isWarmup,_that.isCompleted,_that.weightKg,_that.reps,_that.rpe,_that.rir,_that.maxVelocity,_that.durationSeconds,_that.restSeconds);case _:
+return $default(_that.id,_that.setOrder,_that.isDropSet,_that.isWarmup,_that.isCompleted,_that.weightKg,_that.reps,_that.leftReps,_that.rightReps,_that.rpe,_that.rir,_that.maxVelocity,_that.durationSeconds,_that.restSeconds);case _:
   return null;
 
 }
@@ -808,7 +805,7 @@ return $default(_that.id,_that.setOrder,_that.isDropSet,_that.isWarmup,_that.isC
 @JsonSerializable()
 
 class _SetLogModel implements SetLogModel {
-  const _SetLogModel({this.id, @JsonKey(name: 'set_order') required this.setOrder, @JsonKey(name: 'is_drop_set') this.isDropSet = false, this.isWarmup = false, this.isCompleted = false, @JsonKey(name: 'weight_kg') this.weightKg, this.reps, this.rpe, this.rir, @JsonKey(name: 'max_velocity') this.maxVelocity, @JsonKey(name: 'duration_seconds') this.durationSeconds, @JsonKey(name: 'rest_seconds') this.restSeconds});
+  const _SetLogModel({this.id, @JsonKey(name: 'set_order') required this.setOrder, @JsonKey(name: 'is_drop_set') this.isDropSet = false, this.isWarmup = false, this.isCompleted = false, @JsonKey(name: 'weight_kg') this.weightKg, this.reps, @JsonKey(name: 'left_reps') this.leftReps, @JsonKey(name: 'right_reps') this.rightReps, this.rpe, this.rir, @JsonKey(name: 'max_velocity') this.maxVelocity, @JsonKey(name: 'duration_seconds') this.durationSeconds, @JsonKey(name: 'rest_seconds') this.restSeconds});
   factory _SetLogModel.fromJson(Map<String, dynamic> json) => _$SetLogModelFromJson(json);
 
 @override final  String? id;
@@ -818,6 +815,8 @@ class _SetLogModel implements SetLogModel {
 @override@JsonKey() final  bool isCompleted;
 @override@JsonKey(name: 'weight_kg') final  double? weightKg;
 @override final  int? reps;
+@override@JsonKey(name: 'left_reps') final  int? leftReps;
+@override@JsonKey(name: 'right_reps') final  int? rightReps;
 @override final  double? rpe;
 @override final  int? rir;
 @override@JsonKey(name: 'max_velocity') final  double? maxVelocity;
@@ -837,16 +836,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SetLogModel&&(identical(other.id, id) || other.id == id)&&(identical(other.setOrder, setOrder) || other.setOrder == setOrder)&&(identical(other.isDropSet, isDropSet) || other.isDropSet == isDropSet)&&(identical(other.isWarmup, isWarmup) || other.isWarmup == isWarmup)&&(identical(other.isCompleted, isCompleted) || other.isCompleted == isCompleted)&&(identical(other.weightKg, weightKg) || other.weightKg == weightKg)&&(identical(other.reps, reps) || other.reps == reps)&&(identical(other.rpe, rpe) || other.rpe == rpe)&&(identical(other.rir, rir) || other.rir == rir)&&(identical(other.maxVelocity, maxVelocity) || other.maxVelocity == maxVelocity)&&(identical(other.durationSeconds, durationSeconds) || other.durationSeconds == durationSeconds)&&(identical(other.restSeconds, restSeconds) || other.restSeconds == restSeconds));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SetLogModel&&(identical(other.id, id) || other.id == id)&&(identical(other.setOrder, setOrder) || other.setOrder == setOrder)&&(identical(other.isDropSet, isDropSet) || other.isDropSet == isDropSet)&&(identical(other.isWarmup, isWarmup) || other.isWarmup == isWarmup)&&(identical(other.isCompleted, isCompleted) || other.isCompleted == isCompleted)&&(identical(other.weightKg, weightKg) || other.weightKg == weightKg)&&(identical(other.reps, reps) || other.reps == reps)&&(identical(other.leftReps, leftReps) || other.leftReps == leftReps)&&(identical(other.rightReps, rightReps) || other.rightReps == rightReps)&&(identical(other.rpe, rpe) || other.rpe == rpe)&&(identical(other.rir, rir) || other.rir == rir)&&(identical(other.maxVelocity, maxVelocity) || other.maxVelocity == maxVelocity)&&(identical(other.durationSeconds, durationSeconds) || other.durationSeconds == durationSeconds)&&(identical(other.restSeconds, restSeconds) || other.restSeconds == restSeconds));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,setOrder,isDropSet,isWarmup,isCompleted,weightKg,reps,rpe,rir,maxVelocity,durationSeconds,restSeconds);
+int get hashCode => Object.hash(runtimeType,id,setOrder,isDropSet,isWarmup,isCompleted,weightKg,reps,leftReps,rightReps,rpe,rir,maxVelocity,durationSeconds,restSeconds);
 
 @override
 String toString() {
-  return 'SetLogModel(id: $id, setOrder: $setOrder, isDropSet: $isDropSet, isWarmup: $isWarmup, isCompleted: $isCompleted, weightKg: $weightKg, reps: $reps, rpe: $rpe, rir: $rir, maxVelocity: $maxVelocity, durationSeconds: $durationSeconds, restSeconds: $restSeconds)';
+  return 'SetLogModel(id: $id, setOrder: $setOrder, isDropSet: $isDropSet, isWarmup: $isWarmup, isCompleted: $isCompleted, weightKg: $weightKg, reps: $reps, leftReps: $leftReps, rightReps: $rightReps, rpe: $rpe, rir: $rir, maxVelocity: $maxVelocity, durationSeconds: $durationSeconds, restSeconds: $restSeconds)';
 }
 
 
@@ -857,7 +856,7 @@ abstract mixin class _$SetLogModelCopyWith<$Res> implements $SetLogModelCopyWith
   factory _$SetLogModelCopyWith(_SetLogModel value, $Res Function(_SetLogModel) _then) = __$SetLogModelCopyWithImpl;
 @override @useResult
 $Res call({
- String? id,@JsonKey(name: 'set_order') int setOrder,@JsonKey(name: 'is_drop_set') bool isDropSet, bool isWarmup, bool isCompleted,@JsonKey(name: 'weight_kg') double? weightKg, int? reps, double? rpe, int? rir,@JsonKey(name: 'max_velocity') double? maxVelocity,@JsonKey(name: 'duration_seconds') int? durationSeconds,@JsonKey(name: 'rest_seconds') int? restSeconds
+ String? id,@JsonKey(name: 'set_order') int setOrder,@JsonKey(name: 'is_drop_set') bool isDropSet, bool isWarmup, bool isCompleted,@JsonKey(name: 'weight_kg') double? weightKg, int? reps,@JsonKey(name: 'left_reps') int? leftReps,@JsonKey(name: 'right_reps') int? rightReps, double? rpe, int? rir,@JsonKey(name: 'max_velocity') double? maxVelocity,@JsonKey(name: 'duration_seconds') int? durationSeconds,@JsonKey(name: 'rest_seconds') int? restSeconds
 });
 
 
@@ -874,7 +873,7 @@ class __$SetLogModelCopyWithImpl<$Res>
 
 /// Create a copy of SetLogModel
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? setOrder = null,Object? isDropSet = null,Object? isWarmup = null,Object? isCompleted = null,Object? weightKg = freezed,Object? reps = freezed,Object? rpe = freezed,Object? rir = freezed,Object? maxVelocity = freezed,Object? durationSeconds = freezed,Object? restSeconds = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? setOrder = null,Object? isDropSet = null,Object? isWarmup = null,Object? isCompleted = null,Object? weightKg = freezed,Object? reps = freezed,Object? leftReps = freezed,Object? rightReps = freezed,Object? rpe = freezed,Object? rir = freezed,Object? maxVelocity = freezed,Object? durationSeconds = freezed,Object? restSeconds = freezed,}) {
   return _then(_SetLogModel(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String?,setOrder: null == setOrder ? _self.setOrder : setOrder // ignore: cast_nullable_to_non_nullable
@@ -883,6 +882,8 @@ as bool,isWarmup: null == isWarmup ? _self.isWarmup : isWarmup // ignore: cast_n
 as bool,isCompleted: null == isCompleted ? _self.isCompleted : isCompleted // ignore: cast_nullable_to_non_nullable
 as bool,weightKg: freezed == weightKg ? _self.weightKg : weightKg // ignore: cast_nullable_to_non_nullable
 as double?,reps: freezed == reps ? _self.reps : reps // ignore: cast_nullable_to_non_nullable
+as int?,leftReps: freezed == leftReps ? _self.leftReps : leftReps // ignore: cast_nullable_to_non_nullable
+as int?,rightReps: freezed == rightReps ? _self.rightReps : rightReps // ignore: cast_nullable_to_non_nullable
 as int?,rpe: freezed == rpe ? _self.rpe : rpe // ignore: cast_nullable_to_non_nullable
 as double?,rir: freezed == rir ? _self.rir : rir // ignore: cast_nullable_to_non_nullable
 as int?,maxVelocity: freezed == maxVelocity ? _self.maxVelocity : maxVelocity // ignore: cast_nullable_to_non_nullable

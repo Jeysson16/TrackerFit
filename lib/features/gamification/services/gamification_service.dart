@@ -1,10 +1,12 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/gamification_models.dart';
 
 final gamificationServiceProvider = Provider(
-  (ref) => GamificationService(FirebaseFirestore.instance, FirebaseAuth.instance),
+  (ref) =>
+      GamificationService(FirebaseFirestore.instance, FirebaseAuth.instance),
 );
 
 final streakProvider = FutureProvider<UserStreak>((ref) async {
@@ -18,7 +20,6 @@ class GamificationService {
 
   GamificationService(this._firestore, this._auth);
 
-  // --- Streaks ---
   Future<UserStreak> getUserStreak() async {
     final userId = _auth.currentUser?.uid;
     if (userId == null) throw Exception('User not logged in');
@@ -30,15 +31,21 @@ class GamificationService {
           .get();
 
       if (!docSnap.exists) {
-        // Create initial streak record
-        final newStreakJson = {'user_id': userId, 'current_streak': 0, 'max_streak': 0, 'freeze_items_available': 0};
-        await _firestore.collection('user_streaks').doc(userId).set(newStreakJson);
+        final newStreakJson = {
+          'user_id': userId,
+          'current_streak': 0,
+          'max_streak': 0,
+          'freeze_items_available': 0,
+        };
+        await _firestore
+            .collection('user_streaks')
+            .doc(userId)
+            .set(newStreakJson);
         return UserStreak.fromJson(newStreakJson);
       }
       return UserStreak.fromJson(docSnap.data()!);
     } catch (e) {
-      print('Error fetching streak: $e');
-      // Return a safe default if offline or error
+      debugPrint('Error fetching streak: $e');
       return UserStreak(userId: userId);
     }
   }
@@ -51,7 +58,6 @@ class GamificationService {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
 
-    // Check if already updated today
     if (streak.lastActivityDate != null) {
       final lastDate = streak.lastActivityDate!;
       final lastDay = DateTime(lastDate.year, lastDate.month, lastDate.day);
@@ -61,21 +67,18 @@ class GamificationService {
       }
     }
 
-    // Logic for increment or reset
-    // This logic ideally lives in a Postgres Function to be atomic,
-    // but here is the client-side approximation.
 
     int newCurrent = streak.currentStreak;
 
     if (streak.lastActivityDate != null) {
-      final difference = today.difference(streak.lastActivityDate!).inDays;
+      final last = streak.lastActivityDate!;
+      final difference = today
+          .difference(DateTime(last.year, last.month, last.day))
+          .inDays;
       if (difference == 1) {
         newCurrent++;
       } else if (difference > 1) {
-        // Missed a day
         if (streak.freezeItemsAvailable > 0) {
-          // Use freeze (logic would require decrementing freeze count)
-          // For now, simple reset
           newCurrent = 1;
         } else {
           newCurrent = 1;
@@ -100,7 +103,6 @@ class GamificationService {
     }, SetOptions(merge: true));
   }
 
-  // --- PRs ---
   Future<bool> checkPersonalRecord(
     String exerciseId,
     double weight,
@@ -109,8 +111,6 @@ class GamificationService {
     final userId = _auth.currentUser?.uid;
     if (userId == null) return false;
 
-    // Simplified check: Is this weight higher than any previous record for this exercise?
-    // In a real app, you'd check estimated 1RM or specific rep ranges.
 
     final response = await _firestore
         .collection('personal_records')
@@ -120,8 +120,8 @@ class GamificationService {
         .limit(1)
         .get();
 
-    if (response.docs.isEmpty || (response.docs.first.data()['weight_kg'] as num) < weight) {
-      // New PR! Save it.
+    if (response.docs.isEmpty ||
+        (response.docs.first.data()['weight_kg'] as num) < weight) {
       await _firestore.collection('personal_records').add({
         'user_id': userId,
         'exercise_id': exerciseId,
@@ -133,15 +133,12 @@ class GamificationService {
     return false;
   }
 
-  // --- Achievements ---
   Future<List<Achievement>> getMyAchievements() async {
     final userId = _auth.currentUser?.uid;
     if (userId == null) return [];
 
-    // 1. Get all achievements
     final all = await _firestore.collection('achievements').get();
 
-    // 2. Get unlocked
     final unlocked = await _firestore
         .collection('user_achievements')
         .where('user_id', isEqualTo: userId)
@@ -160,15 +157,8 @@ class GamificationService {
   }
 
   Future<Achievement?> checkAchievementUnlock(String conditionCode) async {
-    // This would be called after specific events.
-    // E.g. after saving workout, call with 'workouts_update'
 
-    // Mock logic: randomly unlock 'iron_novice' for demo if condition matches
     if (conditionCode == 'workouts_10') {
-      // Check real count...
-      // If met:
-      // await unlockAchievement('iron_novice');
-      // return achievement;
     }
     return null;
   }

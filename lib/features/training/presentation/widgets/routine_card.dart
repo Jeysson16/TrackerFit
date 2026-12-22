@@ -32,7 +32,6 @@ class _RoutineCardState extends State<RoutineCard> {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Column(
         children: [
-          // Header (Always Visible)
           InkWell(
             onTap: () {
               setState(() {
@@ -56,7 +55,7 @@ class _RoutineCardState extends State<RoutineCard> {
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: widget.templateColor.withOpacity(0.1),
+                      color: widget.templateColor.withValues(alpha: 0.1),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
@@ -98,7 +97,6 @@ class _RoutineCardState extends State<RoutineCard> {
             ),
           ),
 
-          // Expanded Content (Exercises)
           AnimatedCrossFade(
             firstChild: const SizedBox.shrink(),
             secondChild: Container(
@@ -109,7 +107,7 @@ class _RoutineCardState extends State<RoutineCard> {
                 children: [
                   const Divider(),
                   const Text(
-                    'Planned Exercises:',
+                    'Ejercicios planificados',
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       color: Colors.grey,
@@ -137,14 +135,13 @@ class _RoutineCardState extends State<RoutineCard> {
                     width: double.infinity,
                     child: ElevatedButton.icon(
                       onPressed: () {
-                        // Navigate to workout
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.black,
                         foregroundColor: Colors.white,
                       ),
                       icon: const Icon(Icons.play_arrow),
-                      label: const Text('Start Workout'),
+                      label: const Text('Iniciar entrenamiento'),
                     ),
                   ),
                 ],
@@ -163,11 +160,16 @@ class _RoutineCardState extends State<RoutineCard> {
   IconData _getSportIcon(String sport) {
     switch (sport.toLowerCase()) {
       case 'gym':
+      case 'gimnasio':
         return FontAwesomeIcons.dumbbell;
       case 'calisthenics':
+      case 'calistenia':
         return FontAwesomeIcons.personWalking;
       case 'running':
+      case 'correr':
         return FontAwesomeIcons.personRunning;
+      case 'karate':
+        return FontAwesomeIcons.userNinja;
       default:
         return FontAwesomeIcons.bolt;
     }
