@@ -1901,6 +1901,19 @@ class _TrainingScreenState extends ConsumerState<TrainingScreen> {
     required String? activeSportFilterId,
     required Set<String> baseIds,
   }) {
+    final sportCounts = <String, int>{};
+    for (final tpl in allDisplayedRoutines) {
+      for (final s in _sportsForTemplate(tpl, allSports)) {
+        sportCounts[s.id] = (sportCounts[s.id] ?? 0) + 1;
+      }
+    }
+    final showSportFilters =
+        activeSports.length > 1 && sportCounts.values.any((c) => c > 1);
+    final cardWidth = (MediaQuery.sizeOf(context).width - 52).clamp(
+      270.0,
+      360.0,
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1922,10 +1935,11 @@ class _TrainingScreenState extends ConsumerState<TrainingScreen> {
                 style: TextButton.styleFrom(
                   foregroundColor: const Color(0xFF282339),
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
+                    horizontal: 6,
                     vertical: 6,
                   ),
-                  visualDensity: VisualDensity.compact,
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
                 onPressed: () async {
                   await Navigator.push(
@@ -1953,8 +1967,9 @@ class _TrainingScreenState extends ConsumerState<TrainingScreen> {
             TextButton.icon(
               style: TextButton.styleFrom(
                 foregroundColor: const Color(0xFF5B48B8),
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                visualDensity: VisualDensity.compact,
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
               onPressed: () => _chooseCurrentTemplate(
                 allTemplates,
@@ -1966,14 +1981,26 @@ class _TrainingScreenState extends ConsumerState<TrainingScreen> {
                 style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
               ),
             ),
+            IconButton(
+              tooltip: 'Agregar deporte/rutina',
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
+              visualDensity: VisualDensity.compact,
+              onPressed: () => _addRoutineToPlan(activePlan),
+              icon: const Icon(
+                Icons.add_circle_outline_rounded,
+                size: 19,
+                color: Color(0xFF5B48B8),
+              ),
+            ),
           ],
         ),
-        const SizedBox(height: 6),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              if (activeSports.length > 1)
+        if (showSportFilters) ...[
+          const SizedBox(height: 6),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
                 Padding(
                   padding: const EdgeInsets.only(right: 6),
                   child: ChoiceChip(
@@ -1991,63 +2018,74 @@ class _TrainingScreenState extends ConsumerState<TrainingScreen> {
                         setState(() => _selectedSportFilterId = null),
                   ),
                 ),
-              for (final sport in activeSports)
-                Padding(
-                  padding: const EdgeInsets.only(right: 6),
-                  child: ChoiceChip(
-                    avatar: Icon(
-                      _sportIcon(sport.iconName),
-                      size: 15,
-                      color: activeSportFilterId == sport.id
-                          ? const Color(0xFFCFC6FF)
-                          : const Color(0xFF5B48B8),
-                    ),
-                    label: Text(sport.name),
-                    selected: activeSportFilterId == sport.id,
-                    selectedColor: const Color(0xFF222038),
-                    labelStyle: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: activeSportFilterId == sport.id
-                          ? Colors.white
-                          : const Color(0xFF282339),
-                    ),
-                    onSelected: (_) => setState(
-                      () => _selectedSportFilterId =
-                          activeSportFilterId == sport.id ? null : sport.id,
+                for (final sport in activeSports)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: ChoiceChip(
+                      avatar: Icon(
+                        _sportIcon(sport.iconName),
+                        size: 15,
+                        color: activeSportFilterId == sport.id
+                            ? const Color(0xFFCFC6FF)
+                            : const Color(0xFF5B48B8),
+                      ),
+                      label: Text(sport.name),
+                      selected: activeSportFilterId == sport.id,
+                      selectedColor: const Color(0xFF222038),
+                      labelStyle: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: activeSportFilterId == sport.id
+                            ? Colors.white
+                            : const Color(0xFF282339),
+                      ),
+                      onSelected: (_) => setState(
+                        () => _selectedSportFilterId =
+                            activeSportFilterId == sport.id ? null : sport.id,
+                      ),
                     ),
                   ),
-                ),
-              ActionChip(
-                avatar: const Icon(
-                  Icons.add_rounded,
-                  size: 16,
-                  color: Color(0xFF5B48B8),
-                ),
-                label: const Text(
-                  'Agregar deporte/rutina',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF5B48B8),
-                  ),
-                ),
-                backgroundColor: const Color(0xFFF0EEFC),
-                side: const BorderSide(color: Color(0xFFDCD6FA)),
-                onPressed: () => _addRoutineToPlan(activePlan),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-        const SizedBox(height: 10),
-        for (final tpl in visibleTemplates)
-          _buildRoutineSportCard(
-            activePlan: activePlan,
-            boundedWeek: boundedWeek,
-            tpl: tpl,
-            allSports: allSports,
-            inActivePlan: baseIds.contains(tpl.id),
-            canRemove: baseIds.contains(tpl.id) && selectedTemplates.length > 1,
+        ],
+        const SizedBox(height: 8),
+        if (visibleTemplates.length <= 1)
+          for (final tpl in visibleTemplates)
+            _buildRoutineSportCard(
+              activePlan: activePlan,
+              boundedWeek: boundedWeek,
+              tpl: tpl,
+              allSports: allSports,
+              inActivePlan: baseIds.contains(tpl.id),
+              canRemove:
+                  baseIds.contains(tpl.id) && selectedTemplates.length > 1,
+            )
+        else
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final (idx, tpl) in visibleTemplates.indexed)
+                  Container(
+                    width: cardWidth,
+                    margin: EdgeInsets.only(
+                      right: idx == visibleTemplates.length - 1 ? 0 : 10,
+                    ),
+                    child: _buildRoutineSportCard(
+                      activePlan: activePlan,
+                      boundedWeek: boundedWeek,
+                      tpl: tpl,
+                      allSports: allSports,
+                      inActivePlan: baseIds.contains(tpl.id),
+                      canRemove:
+                          baseIds.contains(tpl.id) &&
+                          selectedTemplates.length > 1,
+                    ),
+                  ),
+              ],
+            ),
           ),
       ],
     );
@@ -2096,20 +2134,6 @@ class _TrainingScreenState extends ConsumerState<TrainingScreen> {
         children: [
           Row(
             children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFEDE9FE),
-                  borderRadius: BorderRadius.circular(11),
-                ),
-                child: Icon(
-                  _sportIcon(primarySport.iconName),
-                  size: 19,
-                  color: const Color(0xFF5B48B8),
-                ),
-              ),
-              const SizedBox(width: 10),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -2352,10 +2376,10 @@ class _TrainingScreenState extends ConsumerState<TrainingScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
                 child: Row(
                   children: [
-                    const Icon(
-                      Icons.route_rounded,
-                      size: 14,
-                      color: Color(0xFF5B48B8),
+                    Icon(
+                      _sportIcon(primarySport.iconName),
+                      size: 15,
+                      color: const Color(0xFF5B48B8),
                     ),
                     const SizedBox(width: 6),
                     Expanded(
