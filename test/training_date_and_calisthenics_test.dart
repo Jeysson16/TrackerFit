@@ -74,6 +74,18 @@ void main() {
     expect(tuesday.name, contains('Legs'));
     expect(wednesday.name, contains('Push'));
     expect(saturday.isRestDay, isTrue);
+
+    final karate = bundle.templates.firstWhere(
+      (t) => t.id == 'tpl_karate_kumite_base',
+    );
+    final karateMon = karate.days.firstWhere((d) => d.weekday == 1);
+    final karateTue = karate.days.firstWhere((d) => d.weekday == 2);
+    final karateThu = karate.days.firstWhere((d) => d.weekday == 4);
+    expect(karateMon.isRestDay, isTrue);
+    expect(karateTue.isRestDay, isFalse);
+    expect(karateTue.name, contains('Martes'));
+    expect(karateThu.isRestDay, isFalse);
+    expect(karateThu.name, contains('Jueves'));
   });
 
   test(

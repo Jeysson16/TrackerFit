@@ -14,7 +14,7 @@ import 'local_storage_service.dart';
 import '../../features/training/models/workout_session_model.dart';
 
 class FirebaseSeedService {
-  static const _seedVersion = '2026_12_calisthenics_ppl6x_v9';
+  static const _seedVersion = '2026_12_calisthenics_ppl6x_v10';
   static const _timeout = Duration(seconds: 5);
 
   final FirebaseFirestore _firestore;

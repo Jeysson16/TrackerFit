@@ -1705,9 +1705,7 @@ class _TrainingScreenState extends ConsumerState<TrainingScreen> {
     final pausedDrafts = ref.read(localStorageProvider).getPausedWorkouts();
 
     final scheduledSummaries = selectedTemplates.map((tpl) {
-      final tplDay = tpl.days
-          .where((d) => d.weekday == _selectedDate.weekday)
-          .firstOrNull;
+      final tplDay = _resolveDayForWeekday(tpl, _selectedDate.weekday);
       final sportNames = _sportsForTemplate(tpl, allSports)
           .map((s) => s.name)
           .toList();
@@ -2405,9 +2403,7 @@ class _TrainingScreenState extends ConsumerState<TrainingScreen> {
   }) {
     final tplSports = _sportsForTemplate(tpl, allSports);
     final primarySport = tplSports.first;
-    final tplDay = tpl.days
-        .where((d) => d.weekday == _selectedDate.weekday)
-        .firstOrNull;
+    final tplDay = _resolveDayForWeekday(tpl, _selectedDate.weekday);
     final isRest = tplDay == null || tplDay.isRestDay;
     final exCount = tplDay?.exercises.length ?? 0;
 
@@ -2744,16 +2740,45 @@ class _TrainingScreenState extends ConsumerState<TrainingScreen> {
     _refreshView();
   }
 
+  WorkoutDayModel? _resolveDayForWeekday(
+    WorkoutTemplateModel tpl,
+    int weekday,
+  ) {
+    final day = tpl.days.where((d) => d.weekday == weekday).firstOrNull;
+    if (day == null || day.isRestDay) return day;
+    const weekdayNames = [
+      'lunes',
+      'martes',
+      'miércoles',
+      'jueves',
+      'viernes',
+      'sábado',
+      'domingo',
+    ];
+    final lower = day.name.trim().toLowerCase();
+    for (int i = 0; i < weekdayNames.length; i++) {
+      if (i + 1 == weekday) continue;
+      if (lower.startsWith('${weekdayNames[i]}:') ||
+          lower.startsWith('${weekdayNames[i]} ')) {
+        // Stale cached copy of another weekday duplicated onto this slot.
+        return null;
+      }
+    }
+    return day;
+  }
+
   Future<void> _addRoutineToPlan(TrainingCyclePlan activePlan) async {
     final routine = await Navigator.push<WorkoutRoutineModel>(
       context,
       MaterialPageRoute(builder: (_) => const RoutineSelectorScreen()),
     );
-    if (routine == null || !mounted) return;
-    await ref
-        .read(periodizationServiceProvider)
-        .addRoutine(activePlan, routine.toSessionTemplate());
     if (!mounted) return;
+    if (routine != null) {
+      await ref
+          .read(periodizationServiceProvider)
+          .addRoutine(activePlan, routine.toSessionTemplate());
+      if (!mounted) return;
+    }
     _refreshView();
   }
 

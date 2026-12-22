@@ -1910,6 +1910,7 @@ TrainingSeedBundle buildInitialTrainingSeedBundle() {
         WorkoutDayModel(
           id: 'day_karate_power',
           name: 'Martes: Técnica explosiva',
+          weekday: 2,
           trainingTypeIds: const [karateTypeId],
           exercises: const [
             ExerciseConfigModel(
@@ -1933,6 +1934,7 @@ TrainingSeedBundle buildInitialTrainingSeedBundle() {
         WorkoutDayModel(
           id: 'day_karate_kumite',
           name: 'Jueves: Kumite técnico',
+          weekday: 4,
           trainingTypeIds: const [karateTypeId],
           exercises: const [
             ExerciseConfigModel(
@@ -2031,6 +2033,13 @@ TrainingSeedBundle buildInitialTrainingSeedBundle() {
         .map((id) => trainingTypes.firstWhere((type) => type.id == id).sportId)
         .toSet()
         .toList();
+    final hasExplicitWeekdays = template.days.any(
+      (day) =>
+          day.weekday != null ||
+          weekdayLabels.any(
+            (label) => day.name.toLowerCase().contains(label),
+          ),
+    );
     final days = List.generate(7, (index) {
       final label = weekdayLabels[index];
       final matching = template.days.where(
@@ -2039,7 +2048,7 @@ TrainingSeedBundle buildInitialTrainingSeedBundle() {
       );
       final source = matching.isNotEmpty
           ? matching.first
-          : index < template.days.length
+          : (!hasExplicitWeekdays && index < template.days.length)
           ? template.days[index]
           : null;
       final defaultLabel = '${label[0].toUpperCase()}${label.substring(1)}';
